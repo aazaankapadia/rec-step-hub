@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
   // Rewriting request headers on a POST drops the server-action body on the hosted runtime.
   const next = () => withPrivacy(NextResponse.next());
 
-  if (pathname === "/robots.txt") {
+  if (pathname === "/robots.txt" || (pathname === "/api/unlock" && request.method === "POST")) {
     return next();
   }
 

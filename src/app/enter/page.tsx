@@ -1,16 +1,14 @@
 import { Suspense } from "react";
 import { LockKeyhole } from "lucide-react";
 import { PageFallback } from "@/components/chrome";
-import { EditorForm } from "@/components/editor-form";
-import { SubmitButton } from "@/components/submit-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { connection } from "next/server";
 import { getSiteLockout } from "@/lib/site-auth";
 import { safeNextPath } from "@/lib/site-token";
-import { enterSite } from "@/app/enter/actions";
 
 export const metadata = {
   title: "Private site",
@@ -78,7 +76,7 @@ async function Gate({
         ) : !configured ? (
           <p className="mt-6 border border-border bg-card px-4 py-4 text-sm leading-6">The site password is not configured yet.</p>
         ) : (
-          <EditorForm action={enterSite} className="mt-8 grid gap-4 border border-border bg-card p-6">
+          <form method="POST" action="/api/unlock" className="mt-8 grid gap-4 border border-border bg-card p-6">
             <input type="hidden" name="next" value={next} />
             <div className="grid gap-2">
               <Label htmlFor="site-password">Password</Label>
@@ -93,8 +91,8 @@ async function Gate({
                 maxLength={200}
               />
             </div>
-            <SubmitButton pendingLabel="Checking…">Continue</SubmitButton>
-          </EditorForm>
+            <Button type="submit">Continue</Button>
+          </form>
         )}
       </div>
       </div>

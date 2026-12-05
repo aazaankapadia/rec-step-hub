@@ -46,6 +46,12 @@ export type ClassLevel = {
   isExample: boolean;
 };
 
+export type LevelPage = {
+  slug: string;
+  name: string;
+  body: string;
+};
+
 export type Resource = {
   id: string;
   title: string;
@@ -62,4 +68,5 @@ export type HubContent = {
   items: CalendarItem[];
   classes: ClassLevel[];
   resources: Resource[];
+  levels: LevelPage[];
 };

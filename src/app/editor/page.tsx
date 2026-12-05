@@ -28,6 +28,7 @@ const saved: Record<string, string> = {
   event: "The event is on the calendar.",
   trip: "The field trip is on the calendar.",
   class: "Class timings are updated.",
+  level: "That level note is saved.",
   resource: "The resource is updated.",
   deleted: "Removed.",
   events: "Events are deleted. Field trips stay.",

@@ -5,15 +5,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LEVELS } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/calendar", label: "Calendar" },
-  { href: "/events", label: "Events" },
-  { href: "/field-trips", label: "Field Trips" },
-  { href: "/announcements", label: "Announcements" },
-  { href: "/class-timings", label: "Class Timings" },
-  { href: "/resources", label: "Resources" },
+  ...LEVELS.map((level) => ({ href: level.href, label: level.name, level: true })),
+  { href: "/calendar", label: "Calendar", level: false },
+  { href: "/events", label: "Events", level: false },
+  { href: "/field-trips", label: "Field Trips", level: false },
+  { href: "/announcements", label: "Announcements", level: false },
+  { href: "/class-timings", label: "Class Timings", level: false },
+  { href: "/resources", label: "Resources", level: false },
 ];
 
 export function Header() {
@@ -44,31 +46,11 @@ export function Header() {
         <div className="h-full bg-ochre transition-[width] duration-150" style={{ width: `${progress}%` }} />
       </div>
       <div className="shell flex h-[74px] items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="font-display text-[1.45rem] leading-none tracking-tight text-ink">REC</span>
-          <span className="h-3 w-px bg-border" />
-          <span className="hidden text-[10px] font-semibold uppercase tracking-[0.24em] text-muted sm:block">
-            Hub
+        <Link href="/" className="min-w-0" onClick={() => setOpen(false)}>
+          <span className="block truncate font-display text-[1.15rem] leading-none tracking-tight text-ink sm:text-[1.45rem]">
+            REC And STEP HUB
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => {
-            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "text-[13.5px] font-medium transition-colors",
-                  active ? "text-ink" : "text-ink/65 hover:text-ink",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
         <div className="flex items-center gap-3">
           <Link
             href="/editor"
@@ -91,6 +73,31 @@ export function Header() {
           </button>
         </div>
       </div>
+      <nav className="hidden border-t border-border/70 lg:block">
+        <div className="shell flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
+          {links.map((link, index) => {
+            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const divider = index === LEVELS.length;
+            return (
+              <span key={link.href} className="contents">
+                {divider ? <span className="mx-1 hidden h-4 w-px bg-border xl:block" aria-hidden="true" /> : null}
+                <Link
+                  href={link.href}
+                  className={cn(
+                    "border-b-2 pb-0.5 text-[13.5px] font-medium transition-colors",
+                    active ? "text-ink" : "text-ink/65 hover:text-ink",
+                    active && link.level ? "border-ochre" : "border-transparent",
+                    !active && link.level && "hover:border-ochre",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {link.label}
+                </Link>
+              </span>
+            );
+          })}
+        </div>
+      </nav>
       {open ? (
         <nav className="border-t border-border lg:hidden">
           {links.map((link) => (

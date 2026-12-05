@@ -1,4 +1,4 @@
-import { clearExamples, deleteEvents, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveResource, saveSettings, signOut } from "@/app/editor/actions";
+import { clearExamples, deleteEvents, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveLevelNote, saveResource, saveSettings, signOut } from "@/app/editor/actions";
 import { ExampleMark } from "@/components/chrome";
 import { EditorForm } from "@/components/editor-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -32,7 +32,7 @@ export function EditorBoard({
       <div className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">Volunteer desk</p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Update REC Hub</h1>
+          <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Update REC And STEP HUB</h1>
           <p className="mt-3 max-w-xl text-muted">
             Publish the weekly note, then add anything the principals sent: a class change, an event, a trip, or a form.
           </p>
@@ -43,7 +43,7 @@ export function EditorBoard({
       </div>
 
       {notice ? (
-        <p className={`sticky top-[84px] z-30 mt-6 border bg-card px-4 py-3 text-sm shadow-sm ${tone === "error" ? "border-[#8d3a32]/40 text-[#8d3a32] dark:text-[#f0c2bc]" : "border-sage/40"}`}>
+        <p className={`sticky top-[84px] z-30 mt-6 border bg-card px-4 py-3 text-sm shadow-sm lg:top-[132px] ${tone === "error" ? "border-[#8d3a32]/40 text-[#8d3a32] dark:text-[#f0c2bc]" : "border-sage/40"}`}>
           {notice}
         </p>
       ) : null}
@@ -63,12 +63,13 @@ export function EditorBoard({
         <a className="hover:text-ochre" href="#announcements">Weekly note</a>
         <a className="hover:text-ochre" href="#settings">Class time & place</a>
         <a className="hover:text-ochre" href="#classes">Class levels</a>
+        <a className="hover:text-ochre" href="#levels">Level notes</a>
         <a className="hover:text-ochre" href="#events">Events</a>
         <a className="hover:text-ochre" href="#trips">Field trips</a>
         <a className="hover:text-ochre" href="#resources">Resources</a>
       </nav>
 
-      <section id="announcements" className="scroll-mt-28 border-t border-border py-12">
+      <section id="announcements" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">This week&apos;s note</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">This is the proclamation on the home page. Newest date shows first.</p>
         <EditorForm action={saveAnnouncement} className="mt-6 grid max-w-2xl gap-4">
@@ -115,7 +116,7 @@ export function EditorBoard({
         </div>
       </section>
 
-      <section id="settings" className="scroll-mt-28 border-t border-border py-12">
+      <section id="settings" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class time and place</h2>
         <p className="mt-2 text-sm text-muted">Shown in the footer, on the class timings page, and in the today card.</p>
         <EditorForm action={saveSettings} className="mt-6 grid max-w-2xl gap-4">
@@ -169,7 +170,7 @@ export function EditorBoard({
         </EditorForm>
       </section>
 
-      <section id="classes" className="scroll-mt-28 border-t border-border py-12">
+      <section id="classes" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class levels</h2>
         <EditorForm action={saveClass} className="mt-6 grid max-w-2xl gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -194,7 +195,34 @@ export function EditorBoard({
         </div>
       </section>
 
-      <section id="events" className="scroll-mt-28 border-t border-border py-12">
+      <section id="levels" className="scroll-mt-40 border-t border-border py-12">
+        <h2 className="font-display text-3xl tracking-tight">Level notes</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted">
+          Pre-Primary, Primary, and Secondary each have a tab in the menu. What you write here is what families read on that tab.
+        </p>
+        <div className="mt-6 grid gap-6">
+          {content.levels.map((level) => (
+            <EditorForm key={level.slug} action={saveLevelNote} className="grid max-w-2xl gap-4 border border-border bg-card p-5">
+              <input type="hidden" name="slug" value={level.slug} />
+              <h3 className="font-display text-2xl tracking-tight">{level.name}</h3>
+              <div className={field}>
+                <Label htmlFor={`level-${level.slug}`}>Notes for this level</Label>
+                <Textarea
+                  id={`level-${level.slug}`}
+                  name="body"
+                  maxLength={8000}
+                  defaultValue={level.body}
+                  placeholder={`Write the specific notes for ${level.name}.`}
+                  className="min-h-64"
+                />
+              </div>
+              <SubmitButton className="w-fit">Save {level.name}</SubmitButton>
+            </EditorForm>
+          ))}
+        </div>
+      </section>
+
+      <section id="events" className="scroll-mt-40 border-t border-border py-12">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-display text-3xl tracking-tight">Events</h2>
           {events.length > 0 ? (
@@ -209,7 +237,7 @@ export function EditorBoard({
         </div>
       </section>
 
-      <section id="trips" className="scroll-mt-28 border-t border-border py-12">
+      <section id="trips" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Field trips</h2>
         <ItemForm kind="trip" />
         <div className="mt-8 grid gap-4">
@@ -217,7 +245,7 @@ export function EditorBoard({
         </div>
       </section>
 
-      <section id="resources" className="scroll-mt-28 border-t border-border py-12">
+      <section id="resources" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Resources and forms</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">Paste a link to a PDF or document. Leave it blank until the file is ready.</p>
         <EditorForm action={saveResource} className="mt-6 grid max-w-2xl gap-4">

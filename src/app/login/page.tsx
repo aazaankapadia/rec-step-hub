@@ -61,7 +61,7 @@ async function Login({
         </span>
         <h1 className="mt-6 font-display text-4xl tracking-tight">Editor sign in</h1>
         <p className="mt-3 text-muted">
-          Families can read REC Hub without signing in. This page is for the volunteer who publishes the weekly update.
+          Families can read REC And STEP HUB without signing in. This page is for the volunteer who publishes the weekly update.
         </p>
         {message ? <p className="mt-6 border border-[#8d3a32]/30 bg-[#8d3a32]/5 px-4 py-3 text-sm">{message}</p> : null}
         {lock.locked ? (

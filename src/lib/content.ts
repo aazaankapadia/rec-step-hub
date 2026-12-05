@@ -3,7 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
-import type { Announcement, CalendarItem, ClassLevel, HubContent, Resource, Settings } from "@/lib/types";
+import { LEVELS } from "@/lib/levels";
+import type { Announcement, CalendarItem, ClassLevel, HubContent, LevelPage, Resource, Settings } from "@/lib/types";
 
 type SettingsRow = {
   class_day: string;
@@ -57,6 +58,7 @@ export const getContent = cache(async (): Promise<HubContent> => {
   const resourceRows = await sql<Record<string, unknown>>(
     "select id, title, description, category, url, is_example, sort_order from resources order by sort_order asc, title asc",
   );
+  const levelRows = await sql<Record<string, unknown>>("select slug, name, body from level_pages");
 
   const row = settingsRows[0];
   const settings: Settings = row
@@ -109,6 +111,15 @@ export const getContent = cache(async (): Promise<HubContent> => {
     isExample: flag(item.is_example as boolean),
   }));
 
+  const levels: LevelPage[] = LEVELS.map((level) => {
+    const row = levelRows.find((item) => text(item.slug) === level.slug);
+    return {
+      slug: level.slug,
+      name: level.name,
+      body: row ? text(row.body) : "",
+    };
+  });
+
   const resources: Resource[] = resourceRows.map((item) => ({
     id: text(item.id),
     title: text(item.title),
@@ -119,7 +130,7 @@ export const getContent = cache(async (): Promise<HubContent> => {
     sortOrder: Number(item.sort_order ?? 0),
   }));
 
-  return { settings, announcements, items, classes, resources };
+  return { settings, announcements, items, classes, resources, levels };
 });
 
 export function exampleCount(content: HubContent): number {

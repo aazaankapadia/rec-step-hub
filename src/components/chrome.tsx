@@ -97,7 +97,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_0.7fr_0.8fr]">
         <div>
           <p className="flex items-baseline gap-3">
-            <span className="font-display text-2xl tracking-tight">REC Hub</span>
+            <span className="font-display text-2xl tracking-tight">REC And STEP HUB</span>
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
               Religious Education Centre
             </span>
@@ -126,6 +126,9 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">For families</p>
           <ul className="mt-4 space-y-3 text-sm">
+            <li><Link className="hover:text-ochre" href="/pre-primary">Pre-Primary</Link></li>
+            <li><Link className="hover:text-ochre" href="/primary">Primary</Link></li>
+            <li><Link className="hover:text-ochre" href="/secondary">Secondary</Link></li>
             <li><Link className="hover:text-ochre" href="/class-timings">Class timings</Link></li>
             <li><Link className="hover:text-ochre" href="/field-trips">Field trips</Link></li>
             <li><Link className="hover:text-ochre" href="/resources">Resources & forms</Link></li>

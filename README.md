@@ -1,4 +1,4 @@
-# REC Hub
+# REC And STEP HUB
 
 A calm home for Religious Education Centre news: class timings, the weekly note from the principals, events, field trips, and forms. Share one link instead of a long group-chat message.
 

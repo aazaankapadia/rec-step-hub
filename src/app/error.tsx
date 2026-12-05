@@ -6,7 +6,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
   return (
     <main className="shell py-24">
       <h1 className="font-display text-4xl tracking-tight">This page did not load</h1>
-      <p className="mt-3 max-w-md text-muted">Refresh and try again. The rest of REC Hub is still available from the menu.</p>
+      <p className="mt-3 max-w-md text-muted">Refresh and try again. The rest of REC And STEP HUB is still available from the menu.</p>
       <Button type="button" className="mt-8" onClick={() => reset()}>
         Try again
       </Button>

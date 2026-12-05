@@ -14,6 +14,7 @@ import {
 import { sql } from "@/lib/db";
 import { WEEKDAY_OPTIONS } from "@/lib/format";
 import { cleanDate, cleanOrder, cleanText, readLink, recordId } from "@/lib/guards";
+import { levelBySlug } from "@/lib/levels";
 
 async function requireEditor() {
   if (!(await isEditor())) redirect("/login");
@@ -267,6 +268,23 @@ export async function removeRecord(formData: FormData) {
     bail(error, `/editor?error=save#${anchor}`);
   }
   redirect(`/editor?saved=deleted#${anchor}`);
+}
+
+export async function saveLevelNote(formData: FormData) {
+  await requireEditor();
+  const level = levelBySlug(cleanText(formData.get("slug"), 40));
+  if (!level) redirect("/editor?error=save#levels");
+  const body = cleanText(formData.get("body"), 8000);
+  try {
+    await sql(
+      `insert into level_pages (slug, name, body) values ($1, $2, $3)
+       on conflict (slug) do update set name = excluded.name, body = excluded.body`,
+      [level.slug, level.name, body],
+    );
+  } catch (error) {
+    bail(error, "/editor?error=save#levels");
+  }
+  redirect(`/editor?saved=level#levels`);
 }
 
 export async function deleteEvents() {

@@ -6,7 +6,8 @@ import type { Announcement, CalendarItem } from "@/lib/types";
 
 export function ItemCard({ item }: { item: CalendarItem }) {
   const href = item.kind === "trip" ? `/field-trips/${item.id}` : `/events/${item.id}`;
-  const day = Number(item.startsOn.slice(8, 10));
+  const parsedDay = Number(item.startsOn.slice(8, 10));
+  const day = Number.isInteger(parsedDay) ? parsedDay : "";
   return (
     <Link
       href={href}
@@ -31,7 +32,7 @@ export function ItemCard({ item }: { item: CalendarItem }) {
           {timeRange(item.startTime, item.endTime) ? ` · ${timeRange(item.startTime, item.endTime)}` : ""}
           {item.location ? ` · ${item.location}` : ""}
         </p>
-        {item.summary ? <p className="mt-2 text-[15px] leading-6 text-ink/80">{item.summary}</p> : null}
+        {item.summary ? <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-ink/80">{item.summary}</p> : null}
       </div>
       <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ochre" />
     </Link>

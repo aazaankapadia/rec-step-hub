@@ -19,6 +19,7 @@ const errors: Record<string, string> = {
   limit: "This section is full. Remove something before adding more.",
   day: "Choose a weekday for class.",
   settings: "Fill in the class time, location, and doors note.",
+  order: "Order needs to be a whole number from 0 to 999.",
 };
 
 const saved: Record<string, string> = {

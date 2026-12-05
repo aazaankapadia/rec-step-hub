@@ -20,6 +20,11 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
   const editorActive = pathname.startsWith("/editor") || pathname.startsWith("/login");
 
   useEffect(() => {
@@ -39,7 +44,7 @@ export function Header() {
         <div className="h-full bg-ochre transition-[width] duration-150" style={{ width: `${progress}%` }} />
       </div>
       <div className="shell flex h-[74px] items-center justify-between gap-6">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <span className="font-display text-[1.45rem] leading-none tracking-tight text-ink">REC</span>
           <span className="h-3 w-px bg-border" />
           <span className="hidden text-[10px] font-semibold uppercase tracking-[0.24em] text-muted sm:block">

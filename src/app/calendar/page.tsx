@@ -31,7 +31,7 @@ async function Calendar() {
         <CalendarBoard
           today={today}
           classWeekday={classWeekday}
-          classes={classes.map((level) => ({ name: level.name, schedule: level.schedule, room: level.room }))}
+          classes={classes.map((level) => ({ id: level.id, name: level.name, schedule: level.schedule, room: level.room }))}
           items={items.map((item) => ({
             id: item.id,
             kind: item.kind,

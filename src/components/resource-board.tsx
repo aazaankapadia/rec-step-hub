@@ -8,13 +8,13 @@ import type { Resource } from "@/lib/types";
 
 export function ResourceBoard({ resources }: { resources: Resource[] }) {
   const categories = Array.from(new Set(resources.map((item) => item.category)));
-  const [filter, setFilter] = useState("Everything");
-  const shown = filter === "Everything" ? resources : resources.filter((item) => item.category === filter);
+  const [filter, setFilter] = useState<string | null>(null);
+  const shown = filter === null ? resources : resources.filter((item) => item.category === filter);
 
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        <FilterButton active={filter === "Everything"} onClick={() => setFilter("Everything")} icon={<Folder className="h-3.5 w-3.5" />}>
+        <FilterButton active={filter === null} onClick={() => setFilter(null)} icon={<Folder className="h-3.5 w-3.5" />}>
           Everything
         </FilterButton>
         {categories.map((category) => (
@@ -30,7 +30,7 @@ export function ResourceBoard({ resources }: { resources: Resource[] }) {
       </div>
       {shown.length === 0 ? (
         <p className="mt-8 border border-dashed border-border px-6 py-14 text-center text-sm text-muted">
-          Nothing in this category yet.
+          {filter === null ? "No resources have been added yet." : "Nothing in this category yet."}
         </p>
       ) : (
         <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -48,13 +48,13 @@ export function ResourceBoard({ resources }: { resources: Resource[] }) {
                   <h2 className="font-display text-2xl tracking-tight">{item.title}</h2>
                   {item.isExample ? <ExampleMark /> : null}
                 </div>
-                {item.description ? <p className="mt-2 text-[15px] leading-6 text-muted">{item.description}</p> : null}
+                {item.description ? <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6 text-muted">{item.description}</p> : null}
                 {href ? (
                   <a href={href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-sm font-medium text-ochre hover:underline">
                     Open document
                   </a>
                 ) : (
-                  <p className="mt-5 text-sm text-muted">This document is being uploaded. Please check back soon.</p>
+                  <p className="mt-5 text-sm text-muted">No link has been added yet.</p>
                 )}
               </article>
             );

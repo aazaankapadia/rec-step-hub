@@ -223,7 +223,7 @@ async function Home() {
             {settings.classDay} {settings.timeOfDay}
           </p>
           <h2 className="mt-3 font-display text-4xl tracking-tight">Class timings, without the guesswork</h2>
-          <p className="mt-4 max-w-md text-muted">
+          <p className="mt-4 max-w-md whitespace-pre-wrap text-muted">
             {when} {settings.doorsNote}
           </p>
           <Button asChild variant="outline" className="mt-8">
@@ -249,6 +249,13 @@ async function Home() {
                 </p>
               </div>
             ))}
+            {classes.length > 4 ? (
+              <div className="px-5 py-4 text-sm">
+                <Link href="/class-timings" className="font-medium hover:text-ochre">
+                  {classes.length - 4} more class {classes.length - 4 === 1 ? "level" : "levels"}
+                </Link>
+              </div>
+            ) : null}
           </div>
         )}
       </section>
@@ -256,7 +263,7 @@ async function Home() {
       <section className="border-t border-border">
         <div className="shell py-20 text-center">
           <Quote className="mx-auto h-5 w-5 text-ochre/70" />
-          <blockquote className="mx-auto mt-6 max-w-3xl font-display text-[1.7rem] leading-snug tracking-tight sm:text-[1.9rem]">
+          <blockquote className="mx-auto mt-6 max-w-3xl whitespace-pre-wrap font-display text-[1.7rem] leading-snug tracking-tight sm:text-[1.9rem]">
             “{settings.quote}”
           </blockquote>
           <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">

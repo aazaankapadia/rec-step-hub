@@ -29,28 +29,33 @@ export function weekdayOf(iso: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-function dateFromISO(iso: string): Date {
+function dateFromISO(iso: string): Date | null {
+  if (!isISODate(iso)) return null;
   const [year, month, day] = iso.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day, 12));
 }
 
 export function formatLongDate(iso: string): string {
+  const date = dateFromISO(iso);
+  if (!date) return "Date to be confirmed";
   return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     timeZone: "UTC",
-  }).format(dateFromISO(iso));
+  }).format(date);
 }
 
 export function formatLongDateWithYear(iso: string): string {
+  const date = dateFromISO(iso);
+  if (!date) return "Date to be confirmed";
   return new Intl.DateTimeFormat("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(dateFromISO(iso));
+  }).format(date);
 }
 
 export function formatMonthYear(year: number, monthIndex: number): string {
@@ -62,11 +67,15 @@ export function formatMonthYear(year: number, monthIndex: number): string {
 }
 
 export function formatMonthShort(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(dateFromISO(iso));
+  const date = dateFromISO(iso);
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date);
 }
 
 export function formatWeekdayShort(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(dateFromISO(iso));
+  const date = dateFromISO(iso);
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(date);
 }
 
 export function timeRange(start: string, end: string): string {

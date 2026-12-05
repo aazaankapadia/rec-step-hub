@@ -76,7 +76,7 @@ async function Login({
           <form action={signIn} className="mt-8 grid gap-4 border border-border bg-card p-6">
             <div className="grid gap-2">
               <Label htmlFor="code">Editor code</Label>
-              <Input id="code" name="code" type="password" autoComplete="current-password" required maxLength={200} />
+              <Input id="code" name="code" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} required maxLength={200} />
             </div>
             <Button type="submit">Sign in</Button>
           </form>

@@ -13,7 +13,7 @@ import {
 } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { WEEKDAY_OPTIONS } from "@/lib/format";
-import { cleanDate, cleanText, recordId, safeHttpUrl } from "@/lib/guards";
+import { cleanDate, cleanOrder, cleanText, readLink, recordId } from "@/lib/guards";
 
 async function requireEditor() {
   if (!(await isEditor())) redirect("/login");
@@ -23,6 +23,15 @@ function bail(error: unknown, target: string): never {
   unstable_rethrow(error);
   console.error("editor save failed");
   redirect(target);
+}
+
+async function nextSort(table: "classes" | "resources") {
+  const query =
+    table === "classes"
+      ? "select coalesce(max(sort_order), 0)::int as n from classes"
+      : "select coalesce(max(sort_order), 0)::int as n from resources";
+  const rows = await sql<{ n: number | string }>(query);
+  return Math.min(999, Number(rows[0]?.n ?? 0) + 1);
 }
 
 async function countRows(table: "announcements" | "calendar_items" | "classes" | "resources") {
@@ -54,7 +63,7 @@ async function hasRow(table: "announcements" | "calendar_items" | "classes" | "r
 export async function signIn(formData: FormData) {
   if (editorMode() !== "password") redirect("/login?error=locked");
   if ((await getLockout()).locked) redirect("/login?error=rate");
-  const code = String(formData.get("code") ?? "");
+  const code = String(formData.get("code") ?? "").trim();
   if (!passwordMatches(code)) {
     const result = await recordFailure();
     if (result.locked) redirect("/login?error=rate");
@@ -152,7 +161,7 @@ export async function saveCalendarItem(formData: FormData) {
   const endTime = cleanText(formData.get("end_time"), 40);
   const bring = cleanText(formData.get("bring"), 800);
   const permissionNote = cleanText(formData.get("permission_note"), 800);
-  const formUrl = safeHttpUrl(cleanText(formData.get("form_url"), 500));
+  const formUrl = readLink(formData.get("form_url"));
   const id = recordId(formData.get("id"));
   if (!title) redirect(`/editor?error=title#${anchor}`);
   if (!startsOn) redirect(`/editor?error=date#${anchor}`);
@@ -187,10 +196,12 @@ export async function saveClass(formData: FormData) {
   const room = cleanText(formData.get("room"), 120);
   const teachers = cleanText(formData.get("teachers"), 180);
   const notes = cleanText(formData.get("notes"), 800);
-  const sortOrder = Math.min(999, Math.max(0, Number(cleanText(formData.get("sort_order"), 4)) || 0));
+  const order = cleanOrder(formData.get("sort_order"));
   const id = recordId(formData.get("id"));
   if (!name || !schedule) redirect("/editor?error=title#classes");
+  if (!order.ok) redirect("/editor?error=order#classes");
   try {
+    const sortOrder = order.value ?? (await nextSort("classes"));
     if (id && (await hasRow("classes", id))) {
       await sql(
         "update classes set name = $2, schedule = $3, room = $4, teachers = $5, notes = $6, sort_order = $7, is_example = false where id = $1",
@@ -214,12 +225,14 @@ export async function saveResource(formData: FormData) {
   const title = cleanText(formData.get("title"), 140);
   const description = cleanText(formData.get("description"), 800);
   const category = cleanText(formData.get("category"), 40) || "Forms";
-  const url = safeHttpUrl(cleanText(formData.get("url"), 500));
-  const sortOrder = Math.min(999, Math.max(0, Number(cleanText(formData.get("sort_order"), 4)) || 0));
+  const url = readLink(formData.get("url"));
+  const order = cleanOrder(formData.get("sort_order"));
   const id = recordId(formData.get("id"));
   if (!title) redirect("/editor?error=title#resources");
   if (url === null) redirect("/editor?error=url#resources");
+  if (!order.ok) redirect("/editor?error=order#resources");
   try {
+    const sortOrder = order.value ?? (await nextSort("resources"));
     if (id && (await hasRow("resources", id))) {
       await sql(
         "update resources set title = $2, description = $3, category = $4, url = $5, sort_order = $6, is_example = false where id = $1",

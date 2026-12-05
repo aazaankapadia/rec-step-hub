@@ -82,7 +82,7 @@ export function PageIntro({
           <h1 className="mt-3 font-display text-[2.7rem] leading-none tracking-tight text-ink sm:text-5xl">
             {title}
           </h1>
-          <p className="mt-4 max-w-xl text-[17px] leading-7 text-muted">{lede}</p>
+          <p className="mt-4 max-w-xl whitespace-pre-wrap text-[17px] leading-7 text-muted">{lede}</p>
         </div>
         {aside}
       </div>
@@ -106,13 +106,13 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             A single, calm home for class timings, events, field trips, and weekly announcements,
             maintained by the REC principal team and volunteer editors.
           </p>
-          <p className="mt-5 flex items-center gap-2 text-sm text-ink/80">
-            <Clock className="h-3.5 w-3.5 text-ochre" />
-            {when}
+          <p className="mt-5 flex items-start gap-2 text-sm text-ink/80">
+            <Clock className="mt-1 h-3.5 w-3.5 shrink-0 text-ochre" />
+            <span className="min-w-0">{when}</span>
           </p>
-          <p className="mt-2 flex items-center gap-2 text-sm text-ink/80">
-            <MapPin className="h-3.5 w-3.5 text-ochre" />
-            {settings.location}
+          <p className="mt-2 flex items-start gap-2 text-sm text-ink/80">
+            <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-ochre" />
+            <span className="min-w-0">{settings.location}</span>
           </p>
         </div>
         <div>

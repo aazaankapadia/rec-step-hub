@@ -20,6 +20,7 @@ type DayItem = {
 };
 
 type ClassMark = {
+  id: string;
   name: string;
   schedule: string;
   room: string;
@@ -140,7 +141,7 @@ export function CalendarBoard({
             <p className="text-sm font-medium text-ink">Class evening</p>
             <ul className="mt-2 space-y-2">
               {classes.map((level) => (
-                <li key={level.name} className="text-sm text-muted">
+                <li key={level.id} className="text-sm text-muted">
                   <span className="text-ink">{level.name}</span>
                   {" · "}
                   {level.schedule}

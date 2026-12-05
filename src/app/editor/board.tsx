@@ -1,6 +1,7 @@
 import { clearExamples, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveResource, saveSettings, signOut } from "@/app/editor/actions";
 import { ExampleMark } from "@/components/chrome";
-import { Button } from "@/components/ui/button";
+import { EditorForm } from "@/components/editor-form";
+import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,13 +37,13 @@ export function EditorBoard({
             Publish the weekly note, then add anything the principals sent: a class change, an event, a trip, or a form.
           </p>
         </div>
-        <form action={signOut}>
-          <Button type="submit" variant="outline">Sign out</Button>
-        </form>
+        <EditorForm action={signOut}>
+          <SubmitButton variant="outline">Sign out</SubmitButton>
+        </EditorForm>
       </div>
 
       {notice ? (
-        <p className={`mt-6 border px-4 py-3 text-sm ${tone === "error" ? "border-[#8d3a32]/30 bg-[#8d3a32]/5" : "border-sage/30 bg-sage/10"}`}>
+        <p className={`sticky top-[84px] z-30 mt-6 border bg-card px-4 py-3 text-sm shadow-sm ${tone === "error" ? "border-[#8d3a32]/40 text-[#8d3a32] dark:text-[#f0c2bc]" : "border-sage/40"}`}>
           {notice}
         </p>
       ) : null}
@@ -52,9 +53,9 @@ export function EditorBoard({
           <p className="text-sm leading-6">
             {examples} example {examples === 1 ? "item is" : "items are"} on the site so the pages are not blank. Remove them before you share the link. The snack volunteers note stays.
           </p>
-          <form action={clearExamples}>
-            <Button type="submit" variant="outline">Remove all examples</Button>
-          </form>
+          <EditorForm action={clearExamples} confirm="Remove every example item? The snack volunteers note stays.">
+            <SubmitButton variant="outline" pendingLabel="Removing…">Remove all examples</SubmitButton>
+          </EditorForm>
         </div>
       ) : null}
 
@@ -70,7 +71,7 @@ export function EditorBoard({
       <section id="announcements" className="scroll-mt-28 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">This week&apos;s note</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">This is the proclamation on the home page. Newest date shows first.</p>
-        <form action={saveAnnouncement} className="mt-6 grid max-w-2xl gap-4">
+        <EditorForm action={saveAnnouncement} className="mt-6 grid max-w-2xl gap-4">
           <div className={field}>
             <Label htmlFor="announcement-title">Title</Label>
             <Input id="announcement-title" name="title" required maxLength={140} placeholder="This week at REC" />
@@ -87,8 +88,8 @@ export function EditorBoard({
             <Label htmlFor="announcement-body">Note</Label>
             <Textarea id="announcement-body" name="body" required maxLength={6000} placeholder="What families need to know before Saturday." />
           </div>
-          <Button type="submit" className="w-fit">Publish update</Button>
-        </form>
+          <SubmitButton className="w-fit">Publish update</SubmitButton>
+        </EditorForm>
         <div className="mt-10 grid gap-4">
           {announcements.map((item) => (
             <article key={item.id} className="border border-border bg-card p-5">
@@ -99,16 +100,16 @@ export function EditorBoard({
               <p className="mt-1 text-sm text-muted">{formatLongDate(item.publishedOn)} · {item.author}</p>
               <details className="mt-4">
                 <summary className="cursor-pointer text-sm font-medium text-ochre">Edit</summary>
-                <form action={saveAnnouncement} className="mt-4 grid gap-4">
+                <EditorForm action={saveAnnouncement} className="mt-4 grid gap-4">
                   <input type="hidden" name="id" value={item.id} />
                   <Input name="title" required maxLength={140} defaultValue={item.title} aria-label="Title" />
                   <Input name="published_on" type="date" required defaultValue={item.publishedOn} aria-label="Date" />
                   <Input name="author" maxLength={80} defaultValue={item.author} aria-label="From" />
                   <Textarea name="body" required maxLength={6000} defaultValue={item.body} aria-label="Note" />
-                  <Button type="submit" className="w-fit">Save note</Button>
-                </form>
+                  <SubmitButton className="w-fit">Save note</SubmitButton>
+                </EditorForm>
               </details>
-              <Remove table="announcements" id={item.id} anchor="announcements" />
+              <Remove table="announcements" id={item.id} anchor="announcements" label={item.title} />
             </article>
           ))}
         </div>
@@ -117,7 +118,7 @@ export function EditorBoard({
       <section id="settings" className="scroll-mt-28 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class time and place</h2>
         <p className="mt-2 text-sm text-muted">Shown in the footer, on the class timings page, and in the today card.</p>
-        <form action={saveSettings} className="mt-6 grid max-w-2xl gap-4">
+        <EditorForm action={saveSettings} className="mt-6 grid max-w-2xl gap-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className={field}>
               <Label htmlFor="class-day">Day</Label>
@@ -164,28 +165,28 @@ export function EditorBoard({
             <Label htmlFor="quote-by">Quote attribution</Label>
             <Input id="quote-by" name="quote_attribution" maxLength={80} defaultValue={settings.quoteAttribution} />
           </div>
-          <Button type="submit" className="w-fit">Save site details</Button>
-        </form>
+          <SubmitButton className="w-fit">Save site details</SubmitButton>
+        </EditorForm>
       </section>
 
       <section id="classes" className="scroll-mt-28 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class levels</h2>
-        <form action={saveClass} className="mt-6 grid max-w-2xl gap-4">
+        <EditorForm action={saveClass} className="mt-6 grid max-w-2xl gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Level" name="name" placeholder="Pre-Primary" required />
-            <Field label="Order" name="sort_order" type="number" placeholder="1" />
+            <Field label="Level" name="name" placeholder="Pre-Primary" required maxLength={80} />
+            <Field label="Order" name="sort_order" type="number" placeholder="Next" min={0} max={999} />
           </div>
-          <Field label="Schedule" name="schedule" placeholder="Saturday, 6:30–8:00 p.m." required />
+          <Field label="Schedule" name="schedule" placeholder="Saturday, 6:30–8:00 p.m." required maxLength={120} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Room" name="room" placeholder="Room 2" />
-            <Field label="Teachers" name="teachers" placeholder="Names" />
+            <Field label="Room" name="room" placeholder="Room 2" maxLength={120} />
+            <Field label="Teachers" name="teachers" placeholder="Names" maxLength={180} />
           </div>
           <div className={field}>
             <Label htmlFor="class-notes">Notes</Label>
             <Textarea id="class-notes" name="notes" maxLength={800} className="min-h-20" />
           </div>
-          <Button type="submit" className="w-fit">Add class level</Button>
-        </form>
+          <SubmitButton className="w-fit">Add class level</SubmitButton>
+        </EditorForm>
         <div className="mt-8 grid gap-4">
           {classes.map((level) => (
             <ClassEditor key={level.id} level={level} />
@@ -212,19 +213,19 @@ export function EditorBoard({
       <section id="resources" className="scroll-mt-28 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Resources and forms</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">Paste a link to a PDF or document. Leave it blank until the file is ready.</p>
-        <form action={saveResource} className="mt-6 grid max-w-2xl gap-4">
-          <Field label="Title" name="title" required placeholder="Permission form" />
+        <EditorForm action={saveResource} className="mt-6 grid max-w-2xl gap-4">
+          <Field label="Title" name="title" required placeholder="Permission form" maxLength={140} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Category" name="category" placeholder="Forms" />
-            <Field label="Order" name="sort_order" id="resource-order" type="number" placeholder="1" />
+            <Field label="Category" name="category" placeholder="Forms" maxLength={40} />
+            <Field label="Order" name="sort_order" id="resource-order" type="number" placeholder="Next" min={0} max={999} />
           </div>
           <div className={field}>
             <Label htmlFor="resource-description">Description</Label>
             <Textarea id="resource-description" name="description" maxLength={800} className="min-h-20" />
           </div>
-          <Field label="Link" name="url" type="url" placeholder="https://" />
-          <Button type="submit" className="w-fit">Add resource</Button>
-        </form>
+          <Field label="Link" name="url" type="text" placeholder="https://" maxLength={500} inputMode="url" />
+          <SubmitButton className="w-fit">Add resource</SubmitButton>
+        </EditorForm>
         <div className="mt-8 grid gap-4">
           {resources.map((item) => <ResourceEditor key={item.id} item={item} />)}
         </div>
@@ -240,6 +241,10 @@ function Field({
   placeholder,
   required,
   type = "text",
+  maxLength = 180,
+  min,
+  max,
+  inputMode,
 }: {
   label: string;
   name: string;
@@ -247,24 +252,39 @@ function Field({
   placeholder?: string;
   required?: boolean;
   type?: string;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  inputMode?: "url" | "text";
 }) {
   const fieldId = id ?? name;
   return (
     <div className={field}>
       <Label htmlFor={fieldId}>{label}</Label>
-      <Input id={fieldId} name={name} type={type} required={required} maxLength={180} placeholder={placeholder} />
+      <Input
+        id={fieldId}
+        name={name}
+        type={type}
+        required={required}
+        maxLength={type === "number" ? undefined : maxLength}
+        min={min}
+        max={max}
+        step={type === "number" ? 1 : undefined}
+        inputMode={inputMode}
+        placeholder={placeholder}
+      />
     </div>
   );
 }
 
-function Remove({ table, id, anchor }: { table: string; id: string; anchor: string }) {
+function Remove({ table, id, anchor, label }: { table: string; id: string; anchor: string; label: string }) {
   return (
-    <form action={removeRecord} className="mt-4">
+    <EditorForm action={removeRecord} className="mt-4" confirm={`Remove “${label}” from the site? This cannot be undone.`}>
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="anchor" value={anchor} />
-      <Button type="submit" variant="danger" size="sm">Remove</Button>
-    </form>
+      <SubmitButton variant="danger" size="sm" pendingLabel="Removing…">Remove</SubmitButton>
+    </EditorForm>
   );
 }
 
@@ -278,18 +298,18 @@ function ClassEditor({ level }: { level: ClassLevel }) {
       <p className="mt-1 text-sm text-muted">{level.schedule}</p>
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium text-ochre">Edit</summary>
-        <form action={saveClass} className="mt-4 grid gap-4">
+        <EditorForm action={saveClass} className="mt-4 grid gap-4">
           <input type="hidden" name="id" value={level.id} />
           <Input name="name" required maxLength={80} defaultValue={level.name} aria-label="Level" />
-          <Input name="sort_order" type="number" defaultValue={level.sortOrder} aria-label="Order" />
+          <Input name="sort_order" type="number" min={0} max={999} step={1} defaultValue={level.sortOrder} aria-label="Order" />
           <Input name="schedule" required maxLength={120} defaultValue={level.schedule} aria-label="Schedule" />
           <Input name="room" maxLength={120} defaultValue={level.room} aria-label="Room" />
           <Input name="teachers" maxLength={180} defaultValue={level.teachers} aria-label="Teachers" />
           <Textarea name="notes" maxLength={800} defaultValue={level.notes} aria-label="Notes" className="min-h-20" />
-          <Button type="submit" className="w-fit">Save class</Button>
-        </form>
+          <SubmitButton className="w-fit">Save class</SubmitButton>
+        </EditorForm>
       </details>
-      <Remove table="classes" id={level.id} anchor="classes" />
+      <Remove table="classes" id={level.id} anchor="classes" label={level.name} />
     </article>
   );
 }
@@ -297,7 +317,7 @@ function ClassEditor({ level }: { level: ClassLevel }) {
 function ItemForm({ kind }: { kind: "event" | "trip" }) {
   const prefix = kind === "trip" ? "new-trip" : "new-event";
   return (
-    <form action={saveCalendarItem} className="mt-6 grid max-w-2xl gap-4">
+    <EditorForm action={saveCalendarItem} className="mt-6 grid max-w-2xl gap-4">
       <input type="hidden" name="kind" value={kind} />
       <div className={field}>
         <Label htmlFor={`${prefix}-title`}>Title</Label>
@@ -341,12 +361,12 @@ function ItemForm({ kind }: { kind: "event" | "trip" }) {
           </div>
           <div className={field}>
             <Label htmlFor={`${prefix}-form`}>Permission form link</Label>
-            <Input id={`${prefix}-form`} name="form_url" type="url" maxLength={500} placeholder="https://" />
+            <Input id={`${prefix}-form`} name="form_url" type="text" inputMode="url" maxLength={500} placeholder="https://" />
           </div>
         </>
       ) : null}
-      <Button type="submit" className="w-fit">{kind === "trip" ? "Add field trip" : "Add event"}</Button>
-    </form>
+      <SubmitButton className="w-fit">{kind === "trip" ? "Add field trip" : "Add event"}</SubmitButton>
+    </EditorForm>
   );
 }
 
@@ -361,7 +381,7 @@ function ItemEditor({ item, anchor }: { item: CalendarItem; anchor: string }) {
       <p className="mt-1 text-sm text-muted">{formatLongDate(item.startsOn)}{item.location ? ` · ${item.location}` : ""}</p>
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium text-ochre">Edit</summary>
-        <form action={saveCalendarItem} className="mt-4 grid gap-4">
+        <EditorForm action={saveCalendarItem} className="mt-4 grid gap-4">
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="kind" value={item.kind} />
           <Input name="title" required maxLength={140} defaultValue={item.title} aria-label="Title" />
@@ -377,13 +397,13 @@ function ItemEditor({ item, anchor }: { item: CalendarItem; anchor: string }) {
           {item.kind === "trip" ? (
             <>
               <Textarea name="permission_note" maxLength={800} defaultValue={item.permissionNote} aria-label="Permission note" className="min-h-20" />
-              <Input id={`${prefix}-form`} name="form_url" type="url" maxLength={500} defaultValue={item.formUrl} aria-label="Permission form link" />
+              <Input id={`${prefix}-form`} name="form_url" type="text" inputMode="url" maxLength={500} defaultValue={item.formUrl} aria-label="Permission form link" />
             </>
           ) : null}
-          <Button type="submit" className="w-fit">Save</Button>
-        </form>
+          <SubmitButton className="w-fit">Save</SubmitButton>
+        </EditorForm>
       </details>
-      <Remove table="calendar_items" id={item.id} anchor={anchor} />
+      <Remove table="calendar_items" id={item.id} anchor={anchor} label={item.title} />
     </article>
   );
 }
@@ -398,17 +418,17 @@ function ResourceEditor({ item }: { item: Resource }) {
       <p className="mt-1 text-sm text-muted">{item.category}</p>
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium text-ochre">Edit</summary>
-        <form action={saveResource} className="mt-4 grid gap-4">
+        <EditorForm action={saveResource} className="mt-4 grid gap-4">
           <input type="hidden" name="id" value={item.id} />
           <Input name="title" required maxLength={140} defaultValue={item.title} aria-label="Title" />
           <Input name="category" maxLength={40} defaultValue={item.category} aria-label="Category" />
-          <Input name="sort_order" type="number" defaultValue={item.sortOrder} aria-label="Order" />
+          <Input name="sort_order" type="number" min={0} max={999} step={1} defaultValue={item.sortOrder} aria-label="Order" />
           <Textarea name="description" maxLength={800} defaultValue={item.description} aria-label="Description" className="min-h-20" />
-          <Input name="url" type="url" maxLength={500} defaultValue={item.url} aria-label="Link" placeholder="https://" />
-          <Button type="submit" className="w-fit">Save resource</Button>
-        </form>
+          <Input name="url" type="text" inputMode="url" maxLength={500} defaultValue={item.url} aria-label="Link" placeholder="https://" />
+          <SubmitButton className="w-fit">Save resource</SubmitButton>
+        </EditorForm>
       </details>
-      <Remove table="resources" id={item.id} anchor="resources" />
+      <Remove table="resources" id={item.id} anchor="resources" label={item.title} />
     </article>
   );
 }

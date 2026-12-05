@@ -269,6 +269,16 @@ export async function removeRecord(formData: FormData) {
   redirect(`/editor?saved=deleted#${anchor}`);
 }
 
+export async function deleteEvents() {
+  await requireEditor();
+  try {
+    await sql("delete from calendar_items where kind = 'event'");
+  } catch (error) {
+    bail(error, "/editor?error=save#events");
+  }
+  redirect("/editor?saved=events#events");
+}
+
 export async function clearExamples() {
   await requireEditor();
   try {

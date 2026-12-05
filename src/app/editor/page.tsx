@@ -30,6 +30,7 @@ const saved: Record<string, string> = {
   class: "Class timings are updated.",
   resource: "The resource is updated.",
   deleted: "Removed.",
+  events: "Events are deleted. Field trips stay.",
   examples: "Example items are removed. The snack volunteers note stays.",
 };
 

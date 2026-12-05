@@ -1,4 +1,4 @@
-import { clearExamples, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveResource, saveSettings, signOut } from "@/app/editor/actions";
+import { clearExamples, deleteEvents, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveResource, saveSettings, signOut } from "@/app/editor/actions";
 import { ExampleMark } from "@/components/chrome";
 import { EditorForm } from "@/components/editor-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -195,7 +195,14 @@ export function EditorBoard({
       </section>
 
       <section id="events" className="scroll-mt-28 border-t border-border py-12">
-        <h2 className="font-display text-3xl tracking-tight">Events</h2>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="font-display text-3xl tracking-tight">Events</h2>
+          {events.length > 0 ? (
+            <EditorForm action={deleteEvents} confirm="Delete every event? Field trips stay. This cannot be undone.">
+              <SubmitButton variant="danger" pendingLabel="Deleting…">Delete events</SubmitButton>
+            </EditorForm>
+          ) : null}
+        </div>
         <ItemForm kind="event" />
         <div className="mt-8 grid gap-4">
           {events.map((item) => <ItemEditor key={item.id} item={item} anchor="events" />)}

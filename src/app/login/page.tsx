@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { connection } from "next/server";
 import { editorMode, getLockout, isEditor } from "@/lib/auth";
-import { signIn } from "@/app/editor/actions";
 
 export const metadata = {
   title: "Editor sign in",
@@ -75,7 +74,7 @@ async function Login({
             Editor access is not configured yet. People who entered the site password can still read the pages.
           </p>
         ) : (
-          <form action={signIn} className="mt-8 grid gap-4 border border-border bg-card p-6">
+          <form method="POST" action="/api/editor-sign-in" className="mt-8 grid gap-4 border border-border bg-card p-6">
             <div className="grid gap-2">
               <Label htmlFor="code">Editor code</Label>
               <Input id="code" name="code" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} required maxLength={200} />

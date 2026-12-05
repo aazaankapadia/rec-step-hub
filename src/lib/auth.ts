@@ -18,6 +18,10 @@ function sessionToken(secret: string): string {
   return createHmac("sha256", secret).update("rec-hub-editor-session-v1").digest("base64url");
 }
 
+export function editorSessionValue(secret: string): string {
+  return sessionToken(secret);
+}
+
 function safeEqual(left: string, right: string): boolean {
   const a = Buffer.from(left);
   const b = Buffer.from(right);

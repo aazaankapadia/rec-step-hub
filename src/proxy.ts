@@ -22,7 +22,11 @@ export async function proxy(request: NextRequest) {
   // Rewriting request headers on a POST drops the server-action body on the hosted runtime.
   const next = () => withPrivacy(NextResponse.next());
 
-  if (pathname === "/robots.txt" || (pathname === "/api/unlock" && request.method === "POST")) {
+  if (
+    pathname === "/robots.txt" ||
+    (pathname === "/api/unlock" && request.method === "POST") ||
+    (pathname === "/api/editor-sign-in" && request.method === "POST")
+  ) {
     return next();
   }
 
@@ -47,5 +51,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/unlock|api/editor-sign-in).*)"],
 };

@@ -64,18 +64,37 @@ async function hasRow(table: "announcements" | "calendar_items" | "classes" | "r
 }
 
 export async function signIn(formData: FormData) {
-  if (!(await isSiteVisitor())) redirect("/enter");
-  if (editorMode() !== "password") redirect("/login?error=locked");
-  if ((await getLockout()).locked) redirect("/login?error=rate");
-  const code = String(formData.get("code") ?? "").trim();
-  if (!passwordMatches(code)) {
-    const result = await recordFailure();
-    if (result.locked) redirect("/login?error=rate");
-    redirect(`/login?error=password&left=${5 - result.failures}`);
+  try {
+    if (!(await isSiteVisitor())) redirect("/enter");
+    if (editorMode() !== "password") redirect("/login?error=locked");
+    try {
+      if ((await getLockout()).locked) redirect("/login?error=rate");
+    } catch {
+      console.error("editor lockout unavailable");
+    }
+    const code = String(formData.get("code") ?? "").trim();
+    if (!passwordMatches(code)) {
+      try {
+        const result = await recordFailure();
+        if (result.locked) redirect("/login?error=rate");
+        redirect(`/login?error=password&left=${Math.max(0, 5 - result.failures)}`);
+      } catch {
+        console.error("editor lockout unavailable");
+        redirect("/login?error=password");
+      }
+    }
+    try {
+      await clearFailures();
+    } catch {
+      console.error("editor lockout unavailable");
+    }
+    await writeSession();
+    redirect("/editor");
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("editor sign-in failed");
+    redirect("/login?error=password");
   }
-  await clearFailures();
-  await writeSession();
-  redirect("/editor");
 }
 
 export async function signOut() {

@@ -1,22 +1,17 @@
 import "server-only";
 
-import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
+import { sql } from "@/lib/db";
 
 const COOKIE = "rec_editor";
-const DEV_VALUE = "dev";
+const MAX_ATTEMPTS = 5;
 
-export type EditorMode = "password" | "dev-open" | "locked";
+export type EditorMode = "password" | "locked";
 
 export function editorMode(): EditorMode {
   if (process.env.EDITOR_PASSWORD?.trim()) return "password";
-  if (
-    process.env.REC_HUB_DEV_EDITOR === "1" &&
-    !process.env.CURSOR_APP_ID &&
-    !process.env.VERCEL
-  ) {
-    return "dev-open";
-  }
   return "locked";
 }
 
@@ -41,16 +36,13 @@ export function passwordMatches(input: string): boolean {
 }
 
 export async function isEditor(): Promise<boolean> {
-  const mode = editorMode();
-  if (mode === "locked") return false;
+  if (editorMode() !== "password") return false;
   const value = (await cookies()).get(COOKIE)?.value ?? "";
-  if (mode === "dev-open") return value === DEV_VALUE;
   return safeEqual(value, sessionToken(process.env.EDITOR_PASSWORD!.trim()));
 }
 
 export async function writeSession(): Promise<void> {
-  const mode = editorMode();
-  const value = mode === "dev-open" ? DEV_VALUE : sessionToken(process.env.EDITOR_PASSWORD!.trim());
+  const value = sessionToken(process.env.EDITOR_PASSWORD!.trim());
   (await cookies()).set(COOKIE, value, {
     httpOnly: true,
     sameSite: "lax",
@@ -70,24 +62,64 @@ export async function clearSession(): Promise<void> {
   });
 }
 
-const attempts = new Map<string, { count: number; reset: number }>();
-
 async function clientKey(): Promise<string> {
-  return (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const header = await headers();
+  const ip =
+    header.get("cf-connecting-ip")?.trim() ||
+    header.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "local";
+  return createHash("sha256").update(ip).digest("hex");
 }
 
-export async function loginBlocked(): Promise<boolean> {
-  const row = attempts.get(await clientKey());
-  return Boolean(row && row.reset > Date.now() && row.count >= 12);
-}
-
-export async function recordFailure(): Promise<void> {
+export async function getLockout(): Promise<{ locked: boolean; minutesLeft: number; failures: number }> {
+  await connection();
   const key = await clientKey();
-  const now = Date.now();
-  const row = attempts.get(key);
-  if (!row || row.reset < now) {
-    attempts.set(key, { count: 1, reset: now + 15 * 60 * 1000 });
-    return;
-  }
-  row.count += 1;
+  await sql(
+    `update editor_attempts
+     set failures = 0, locked_until = null
+     where client_key = $1 and locked_until is not null and locked_until <= now()`,
+    [key],
+  );
+  const rows = await sql<{ failures: number | string; locked: boolean | string; minutes_left: number | string | null }>(
+    `select failures,
+            coalesce(locked_until > now(), false) as locked,
+            case when locked_until > now()
+              then ceil(extract(epoch from (locked_until - now())) / 60.0)::int
+              else 0 end as minutes_left
+     from editor_attempts
+     where client_key = $1`,
+    [key],
+  );
+  const row = rows[0];
+  if (!row) return { locked: false, minutesLeft: 0, failures: 0 };
+  const locked = row.locked === true || row.locked === "t" || row.locked === "true";
+  return {
+    locked,
+    minutesLeft: Math.max(0, Number(row.minutes_left ?? 0)),
+    failures: Number(row.failures ?? 0),
+  };
+}
+
+export async function recordFailure(): Promise<{ failures: number; locked: boolean }> {
+  await connection();
+  const key = await clientKey();
+  const rows = await sql<{ failures: number | string }>(
+    `insert into editor_attempts (client_key, failures, locked_until)
+     values ($1, 1, null)
+     on conflict (client_key) do update set
+       failures = editor_attempts.failures + 1,
+       locked_until = case
+         when editor_attempts.failures + 1 >= $2 then now() + interval '5 minutes'
+         else null
+       end
+     returning failures`,
+    [key, MAX_ATTEMPTS],
+  );
+  const failures = Number(rows[0]?.failures ?? 1);
+  return { failures, locked: failures >= MAX_ATTEMPTS };
+}
+
+export async function clearFailures(): Promise<void> {
+  await connection();
+  await sql("delete from editor_attempts where client_key = $1", [await clientKey()]);
 }

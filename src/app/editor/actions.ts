@@ -2,10 +2,11 @@
 
 import { redirect, unstable_rethrow } from "next/navigation";
 import {
+  clearFailures,
   clearSession,
   editorMode,
+  getLockout,
   isEditor,
-  loginBlocked,
   passwordMatches,
   recordFailure,
   writeSession,
@@ -51,13 +52,15 @@ async function hasRow(table: "announcements" | "calendar_items" | "classes" | "r
 }
 
 export async function signIn(formData: FormData) {
-  const mode = editorMode();
-  if (mode === "locked") redirect("/login?error=locked");
-  if (await loginBlocked()) redirect("/login?error=rate");
-  if (mode === "password" && !passwordMatches(String(formData.get("password") ?? ""))) {
-    await recordFailure();
-    redirect("/login?error=password");
+  if (editorMode() !== "password") redirect("/login?error=locked");
+  if ((await getLockout()).locked) redirect("/login?error=rate");
+  const code = String(formData.get("code") ?? "");
+  if (!passwordMatches(code)) {
+    const result = await recordFailure();
+    if (result.locked) redirect("/login?error=rate");
+    redirect(`/login?error=password&left=${5 - result.failures}`);
   }
+  await clearFailures();
   await writeSession();
   redirect("/editor");
 }

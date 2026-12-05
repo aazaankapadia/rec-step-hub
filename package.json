@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "env -u DATABASE_URL REC_HUB_DEV_EDITOR=1 next dev -p 3847 -H 127.0.0.1",
+    "dev": "env -u DATABASE_URL next dev -p 3847 -H 127.0.0.1",
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start -H 0.0.0.0",
     "lint": "eslint"

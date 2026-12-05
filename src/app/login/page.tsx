@@ -5,7 +5,7 @@ import { PageFallback } from "@/components/chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { editorMode, isEditor } from "@/lib/auth";
+import { editorMode, getLockout, isEditor } from "@/lib/auth";
 import { signIn } from "@/app/editor/actions";
 
 export const metadata = {
@@ -13,11 +13,19 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const errors: Record<string, string> = {
-  password: "That password does not match. Try again.",
-  locked: "The editor password is not set on this site yet.",
-  rate: "Too many attempts. Wait a few minutes and try again.",
-};
+function loginMessage(errorKey: string, attemptsLeft: number | null, minutesLeft: number) {
+  if (errorKey === "password") {
+    if (attemptsLeft === 1) return "That code does not match. 1 attempt left before a 5 minute pause.";
+    if (attemptsLeft !== null) return `That code does not match. ${attemptsLeft} attempts left before a 5 minute pause.`;
+    return "That code does not match.";
+  }
+  if (errorKey === "rate") {
+    const minutes = minutesLeft > 0 ? minutesLeft : 5;
+    return `Too many tries. The editor is paused for ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+  }
+  if (errorKey === "locked") return "The editor code is not set on this site yet.";
+  return "";
+}
 
 export default function LoginPage({
   searchParams,
@@ -38,9 +46,12 @@ async function Login({
 }) {
   if (await isEditor()) redirect("/editor");
   const mode = editorMode();
+  const lock = await getLockout();
   const params = await searchParams;
-  const errorKey = typeof params.error === "string" ? params.error : "";
-  const message = errors[errorKey];
+  const errorKey = lock.locked ? "rate" : typeof params.error === "string" ? params.error : "";
+  const left = Number(params.left);
+  const attemptsLeft = Number.isInteger(left) && left >= 1 && left <= 4 ? left : null;
+  const message = loginMessage(errorKey, attemptsLeft, lock.minutesLeft);
 
   return (
     <main className="shell flex justify-center py-16 lg:py-24">
@@ -53,23 +64,21 @@ async function Login({
           Families can read REC Hub without signing in. This page is for the volunteer who publishes the weekly update.
         </p>
         {message ? <p className="mt-6 border border-[#8d3a32]/30 bg-[#8d3a32]/5 px-4 py-3 text-sm">{message}</p> : null}
-        {mode === "locked" ? (
+        {lock.locked ? (
           <p className="mt-6 border border-border bg-card px-4 py-4 text-sm leading-6">
-            Editor access is not configured yet. Add a secret named <span className="font-semibold">EDITOR_PASSWORD</span> for this app, then come back and sign in. Until then, the public pages stay readable.
+            The code box comes back after that pause. Families can still read the rest of the site.
+          </p>
+        ) : mode === "locked" ? (
+          <p className="mt-6 border border-border bg-card px-4 py-4 text-sm leading-6">
+            Editor access is not configured yet. The public pages stay readable.
           </p>
         ) : (
           <form action={signIn} className="mt-8 grid gap-4 border border-border bg-card p-6">
-            {mode === "password" ? (
-              <div className="grid gap-2">
-                <Label htmlFor="password">Editor password</Label>
-                <Input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
-              </div>
-            ) : (
-              <p className="text-sm leading-6 text-muted">
-                This preview is open on this computer only. The published site will ask for the editor password instead.
-              </p>
-            )}
-            <Button type="submit">{mode === "dev-open" ? "Continue as local editor" : "Sign in"}</Button>
+            <div className="grid gap-2">
+              <Label htmlFor="code">Editor code</Label>
+              <Input id="code" name="code" type="password" autoComplete="current-password" required maxLength={200} />
+            </div>
+            <Button type="submit">Sign in</Button>
           </form>
         )}
       </div>

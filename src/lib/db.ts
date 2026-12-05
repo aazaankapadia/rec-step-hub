@@ -2,12 +2,11 @@ import "server-only";
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 let pool: pg.Pool | undefined;
-let local: Promise<PGlite> | undefined;
+let local: Promise<{ query: <T>(text: string, params: unknown[]) => Promise<{ rows: T[] }> }> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
 export function sql<T = Record<string, unknown>>(
@@ -34,7 +33,8 @@ async function query<T>(text: string, params: unknown[]): Promise<T[]> {
   return (await (await local).query<T>(text, params)).rows;
 }
 
-async function startLocal(): Promise<PGlite> {
+async function startLocal() {
+  const { PGlite } = await import("@electric-sql/pglite");
   const db = new PGlite();
   const dir = path.join(process.cwd(), "migrations");
   const files = (await readdir(dir).catch(() => [])).filter((file) => file.endsWith(".sql")).sort();

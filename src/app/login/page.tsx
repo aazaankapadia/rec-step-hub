@@ -5,6 +5,7 @@ import { PageFallback } from "@/components/chrome";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { connection } from "next/server";
 import { editorMode, getLockout, isEditor } from "@/lib/auth";
 import { signIn } from "@/app/editor/actions";
 
@@ -44,9 +45,10 @@ async function Login({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
   if (await isEditor()) redirect("/editor");
   const mode = editorMode();
-  const lock = await getLockout();
+  const lock = await getLockout().catch(() => ({ locked: false, minutesLeft: 0, failures: 0 }));
   const params = await searchParams;
   const errorKey = lock.locked ? "rate" : typeof params.error === "string" ? params.error : "";
   const left = Number(params.left);

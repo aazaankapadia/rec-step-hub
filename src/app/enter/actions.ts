@@ -18,15 +18,34 @@ export async function enterSite(formData: FormData) {
     redirect(`/enter?${params.toString()}`);
   };
   if (!process.env.SITE_PASSWORD?.trim()) back("locked");
-  if ((await getSiteLockout()).locked) back("rate");
+  let lock = { locked: false, minutesLeft: 0, failures: 0 };
+  try {
+    lock = await getSiteLockout();
+  } catch {
+    console.error("site lockout unavailable");
+  }
+  if (lock.locked) back("rate");
   if (!sitePasswordMatches(String(formData.get("site_password") ?? ""))) {
-    const result = await recordSiteFailure();
+    let result: { failures: number; locked: boolean } | null = null;
+    try {
+      result = await recordSiteFailure();
+    } catch {
+      console.error("site lockout unavailable");
+    }
+    if (!result) {
+      back("password");
+      return;
+    }
     if (result.locked) back("rate");
     const params = new URLSearchParams({ error: "password", left: String(5 - result.failures) });
     if (next !== "/") params.set("next", next);
     redirect(`/enter?${params.toString()}`);
   }
-  await clearSiteFailures();
+  try {
+    await clearSiteFailures();
+  } catch {
+    console.error("site lockout unavailable");
+  }
   await writeSiteSession();
   redirect(next);
 }

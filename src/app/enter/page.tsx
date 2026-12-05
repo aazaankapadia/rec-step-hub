@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { connection } from "next/server";
 import { getSiteLockout } from "@/lib/site-auth";
 import { safeNextPath } from "@/lib/site-token";
 import { enterSite } from "@/app/enter/actions";
@@ -48,8 +49,9 @@ async function Gate({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
   const configured = Boolean(process.env.SITE_PASSWORD?.trim());
-  const lock = await getSiteLockout();
+  const lock = await getSiteLockout().catch(() => ({ locked: false, minutesLeft: 0, failures: 0 }));
   const params = await searchParams;
   const errorKey = lock.locked ? "rate" : typeof params.error === "string" ? params.error : "";
   const left = Number(params.left);

@@ -2,7 +2,6 @@ import "server-only";
 
 import { createHash, createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { connection } from "next/server";
 import { sql } from "@/lib/db";
 
 const COOKIE = "rec_editor";
@@ -72,7 +71,6 @@ async function clientKey(): Promise<string> {
 }
 
 export async function getLockout(): Promise<{ locked: boolean; minutesLeft: number; failures: number }> {
-  await connection();
   const key = await clientKey();
   await sql(
     `update editor_attempts
@@ -101,7 +99,6 @@ export async function getLockout(): Promise<{ locked: boolean; minutesLeft: numb
 }
 
 export async function recordFailure(): Promise<{ failures: number; locked: boolean }> {
-  await connection();
   const key = await clientKey();
   const rows = await sql<{ failures: number | string }>(
     `insert into editor_attempts (client_key, failures, locked_until)
@@ -120,6 +117,5 @@ export async function recordFailure(): Promise<{ failures: number; locked: boole
 }
 
 export async function clearFailures(): Promise<void> {
-  await connection();
   await sql("delete from editor_attempts where client_key = $1", [await clientKey()]);
 }

@@ -19,31 +19,31 @@ export async function proxy(request: NextRequest) {
   const secret = process.env.SITE_PASSWORD?.trim() ?? "";
   const cookie = request.cookies.get(COOKIE)?.value ?? "";
   const authed = secret !== "" && cookie !== "" && tokensMatch(cookie, await siteSessionToken(secret));
-  const headers = new Headers(request.headers);
-  headers.set("x-rec-path", pathname);
+  // Rewriting request headers on a POST drops the server-action body on the hosted runtime.
+  const next = () => withPrivacy(NextResponse.next());
 
   if (pathname === "/robots.txt") {
-    return withPrivacy(NextResponse.next({ request: { headers } }));
+    return next();
   }
 
   if (pathname === "/enter") {
     if (authed) {
-      const next = safeNextPath(request.nextUrl.searchParams.get("next") ?? "/");
-      return withPrivacy(NextResponse.redirect(new URL(next, request.url), 303));
+      const nextPath = safeNextPath(request.nextUrl.searchParams.get("next") ?? "/");
+      return withPrivacy(NextResponse.redirect(new URL(nextPath, request.url), 303));
     }
-    return withPrivacy(NextResponse.next({ request: { headers } }));
+    return next();
   }
 
   if (!authed) {
     const url = request.nextUrl.clone();
     url.pathname = "/enter";
     url.search = "";
-    const next = safeNextPath(`${pathname}${search}`);
-    if (next !== "/") url.searchParams.set("next", next);
+    const nextPath = safeNextPath(`${pathname}${search}`);
+    if (nextPath !== "/") url.searchParams.set("next", nextPath);
     return withPrivacy(NextResponse.redirect(url, 303));
   }
 
-  return withPrivacy(NextResponse.next({ request: { headers } }));
+  return next();
 }
 
 export const config = {

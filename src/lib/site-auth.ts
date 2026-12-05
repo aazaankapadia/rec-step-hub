@@ -2,7 +2,6 @@ import "server-only";
 
 import { createHash, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { connection } from "next/server";
 import { sql } from "@/lib/db";
 import { siteSessionToken, tokensMatch } from "@/lib/site-token";
 
@@ -49,7 +48,6 @@ async function clientKey(): Promise<string> {
 }
 
 export async function getSiteLockout(): Promise<{ locked: boolean; minutesLeft: number; failures: number }> {
-  await connection();
   const key = await clientKey();
   await sql(
     `update editor_attempts
@@ -78,7 +76,6 @@ export async function getSiteLockout(): Promise<{ locked: boolean; minutesLeft: 
 }
 
 export async function recordSiteFailure(): Promise<{ failures: number; locked: boolean }> {
-  await connection();
   const key = await clientKey();
   const rows = await sql<{ failures: number | string }>(
     `insert into editor_attempts (client_key, failures, locked_until)
@@ -97,6 +94,5 @@ export async function recordSiteFailure(): Promise<{ failures: number; locked: b
 }
 
 export async function clearSiteFailures(): Promise<void> {
-  await connection();
   await sql("delete from editor_attempts where client_key = $1", [await clientKey()]);
 }

@@ -15,8 +15,10 @@ import { sql } from "@/lib/db";
 import { WEEKDAY_OPTIONS } from "@/lib/format";
 import { cleanDate, cleanOrder, cleanText, readLink, recordId } from "@/lib/guards";
 import { levelBySlug } from "@/lib/levels";
+import { isSiteVisitor } from "@/lib/site-auth";
 
 async function requireEditor() {
+  if (!(await isSiteVisitor())) redirect("/enter");
   if (!(await isEditor())) redirect("/login");
 }
 
@@ -62,6 +64,7 @@ async function hasRow(table: "announcements" | "calendar_items" | "classes" | "r
 }
 
 export async function signIn(formData: FormData) {
+  if (!(await isSiteVisitor())) redirect("/enter");
   if (editorMode() !== "password") redirect("/login?error=locked");
   if ((await getLockout()).locked) redirect("/login?error=rate");
   const code = String(formData.get("code") ?? "").trim();
@@ -76,6 +79,7 @@ export async function signIn(formData: FormData) {
 }
 
 export async function signOut() {
+  if (!(await isSiteVisitor())) redirect("/enter");
   await clearSession();
   redirect("/");
 }

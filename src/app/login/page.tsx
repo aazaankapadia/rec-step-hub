@@ -61,16 +61,16 @@ async function Login({
         </span>
         <h1 className="mt-6 font-display text-4xl tracking-tight">Editor sign in</h1>
         <p className="mt-3 text-muted">
-          Families can read REC And STEP without signing in. This page is for the volunteer who publishes the weekly update.
+          This code is only for the volunteer who publishes the weekly update. Families use the site password, not this code.
         </p>
         {message ? <p className="mt-6 border border-[#8d3a32]/30 bg-[#8d3a32]/5 px-4 py-3 text-sm">{message}</p> : null}
         {lock.locked ? (
           <p className="mt-6 border border-border bg-card px-4 py-4 text-sm leading-6">
-            The code box comes back after that pause. Families can still read the rest of the site.
+            The code box comes back after that pause. Anyone who already entered the site password can still read the pages.
           </p>
         ) : mode === "locked" ? (
           <p className="mt-6 border border-border bg-card px-4 py-4 text-sm leading-6">
-            Editor access is not configured yet. The public pages stay readable.
+            Editor access is not configured yet. People who entered the site password can still read the pages.
           </p>
         ) : (
           <form action={signIn} className="mt-8 grid gap-4 border border-border bg-card p-6">

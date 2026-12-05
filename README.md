@@ -11,7 +11,9 @@ npm run dev
 
 Open [http://127.0.0.1:3847](http://127.0.0.1:3847).
 
-Editor sign in asks for a code. Five wrong codes pause guessing for five minutes. Set `EDITOR_PASSWORD` for that code in an uncommitted env file. Do not commit the code.
+The whole site asks for a password before any page. Set `SITE_PASSWORD` in an uncommitted env file. Do not commit it. Five wrong passwords pause guessing for five minutes.
+
+Editor sign in asks for a separate code. Set `EDITOR_PASSWORD` in that same file. Do not commit the code. Five wrong codes pause guessing for five minutes.
 
 ## What families see
 
@@ -31,7 +33,7 @@ Items marked **Example** are placeholders so the pages are not blank. The snack 
 3. Add or edit class levels, events, field trips, and resources from the same page.
 4. Families see the change the next time they open the site.
 
-Until `EDITOR_PASSWORD` is set, anyone can read the site and nobody can change it. After five wrong codes, that visitor has to wait five minutes.
+Until `SITE_PASSWORD` is set, the site stays on the password page. Until `EDITOR_PASSWORD` is set, nobody can change the pages. After five wrong tries, that visitor waits five minutes. Search engines are asked not to index any page.
 
 ## Data
 

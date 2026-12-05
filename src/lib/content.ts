@@ -1,8 +1,10 @@
 import "server-only";
 
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
+import { isSiteVisitor } from "@/lib/site-auth";
 import { LEVELS } from "@/lib/levels";
 import type { Announcement, CalendarItem, ClassLevel, HubContent, LevelPage, Resource, Settings } from "@/lib/types";
 
@@ -41,7 +43,12 @@ function text(value: unknown): string {
   return String(value ?? "");
 }
 
-export const getContent = cache(async (): Promise<HubContent> => {
+export async function getContent(): Promise<HubContent> {
+  if (!(await isSiteVisitor())) redirect("/enter");
+  return loadContent();
+}
+
+const loadContent = cache(async (): Promise<HubContent> => {
   await connection();
   const settingsRows = await sql<SettingsRow>(
     "select class_day, class_time, time_of_day, location, doors_note, term_label, term_active, quote, quote_attribution from site_settings where id = 1",

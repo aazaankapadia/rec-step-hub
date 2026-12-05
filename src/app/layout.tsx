@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/chrome";
 import { Header } from "@/components/header";
 import { Wordmark } from "@/components/wordmark";
 import { getContent } from "@/lib/content";
+import { isSiteVisitor } from "@/lib/site-auth";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -25,8 +28,8 @@ export const metadata: Metadata = {
     default: "REC And STEP",
     template: "%s · REC And STEP",
   },
-  description:
-    "Weekly announcements, class timings, events, field trips, and downloadable forms for the Religious Education Centre community.",
+  description: "Private site for REC And STEP families.",
+  robots: { index: false, follow: false, nocache: true, noarchive: true, nosnippet: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -42,14 +45,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="flex min-h-full flex-col font-sans text-ink">
         <Suspense fallback={<HeaderFallback />}>
-          <Header />
-        </Suspense>
-        <div className="flex-1">{children}</div>
-        <Suspense fallback={null}>
-          <FooterSlot />
+          <Shell>{children}</Shell>
         </Suspense>
       </body>
     </html>
+  );
+}
+
+async function Shell({ children }: { children: React.ReactNode }) {
+  const path = (await headers()).get("x-rec-path") ?? "";
+  const authed = await isSiteVisitor();
+  if (!authed && path !== "" && path !== "/enter") redirect("/enter");
+  if (!authed) {
+    return <div className="flex min-h-full flex-1 flex-col">{children}</div>;
+  }
+  return (
+    <>
+      <Header />
+      <div className="flex-1">{children}</div>
+      <Suspense fallback={null}>
+        <FooterSlot />
+      </Suspense>
+    </>
   );
 }
 

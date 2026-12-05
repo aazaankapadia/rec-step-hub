@@ -3,7 +3,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { SiteFooter } from "@/components/chrome";
+import { RightsCredit, SiteFooter } from "@/components/chrome";
 import { Header } from "@/components/header";
 import { Wordmark } from "@/components/wordmark";
 import { getContent } from "@/lib/content";
@@ -57,7 +57,14 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const authed = await isSiteVisitor();
   if (!authed && path !== "" && path !== "/enter") redirect("/enter");
   if (!authed) {
-    return <div className="flex min-h-full flex-1 flex-col">{children}</div>;
+    return (
+      <div className="flex min-h-full flex-1 flex-col">
+        <div className="flex-1">{children}</div>
+        <div className="shell pb-8">
+          <RightsCredit />
+        </div>
+      </div>
+    );
   }
   return (
     <>

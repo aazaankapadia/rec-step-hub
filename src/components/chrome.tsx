@@ -91,6 +91,12 @@ export function PageIntro({
   );
 }
 
+export function RightsCredit() {
+  return (
+    <p className="text-xs text-muted">All rights reserved 2026 by Izyan Momin and Aazaan Kapadia</p>
+  );
+}
+
 export function SiteFooter({ settings }: { settings: Settings }) {
   const when = meetingLine(settings);
   return (
@@ -140,6 +146,9 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         <div className="shell flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>Ya Ali Madad. Built for the REC community.</p>
           <p>Content maintained weekly by the principal team and volunteer editors.</p>
+        </div>
+        <div className="shell pb-5">
+          <RightsCredit />
         </div>
       </div>
     </footer>

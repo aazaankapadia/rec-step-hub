@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Wordmark } from "@/components/wordmark";
 import { LEVELS } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +48,7 @@ export function Header() {
       </div>
       <div className="shell flex h-[74px] items-center justify-between gap-6">
         <Link href="/" className="min-w-0" onClick={() => setOpen(false)}>
-          <span className="block truncate font-display text-[1.15rem] leading-none tracking-tight text-ink sm:text-[1.45rem]">
-            REC And STEP HUB
-          </span>
+          <Wordmark titleClassName="text-[1.15rem] sm:text-[1.45rem]" />
         </Link>
         <div className="flex items-center gap-3">
           <Link

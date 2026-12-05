@@ -32,7 +32,7 @@ export function EditorBoard({
       <div className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">Volunteer desk</p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Update REC And STEP HUB</h1>
+          <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Update REC And STEP</h1>
           <p className="mt-3 max-w-xl text-muted">
             Publish the weekly note, then add anything the principals sent: a class change, an event, a trip, or a form.
           </p>

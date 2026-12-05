@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, MapPin } from "lucide-react";
+import { Wordmark } from "@/components/wordmark";
 import { meetingLine } from "@/lib/format";
 import type { Settings } from "@/lib/types";
 
@@ -96,8 +97,8 @@ export function SiteFooter({ settings }: { settings: Settings }) {
     <footer className="mt-auto border-t border-border bg-secondary/80">
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_0.7fr_0.8fr]">
         <div>
-          <p className="flex items-baseline gap-3">
-            <span className="font-display text-2xl tracking-tight">REC And STEP HUB</span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Wordmark titleClassName="text-2xl" />
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
               Religious Education Centre
             </span>

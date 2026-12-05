@@ -3,6 +3,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/chrome";
 import { Header } from "@/components/header";
+import { Wordmark } from "@/components/wordmark";
 import { getContent } from "@/lib/content";
 import "./globals.css";
 
@@ -21,8 +22,8 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "REC And STEP HUB",
-    template: "%s · REC And STEP HUB",
+    default: "REC And STEP",
+    template: "%s · REC And STEP",
   },
   description:
     "Weekly announcements, class timings, events, field trips, and downloadable forms for the Religious Education Centre community.",
@@ -57,7 +58,7 @@ function HeaderFallback() {
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85">
       <div className="h-[2px] w-full bg-border/40" />
       <div className="shell flex h-[74px] items-center">
-        <span className="font-display text-[1.15rem] leading-none tracking-tight sm:text-[1.45rem]">REC And STEP HUB</span>
+        <Wordmark titleClassName="text-[1.15rem] sm:text-[1.45rem]" />
       </div>
     </header>
   );

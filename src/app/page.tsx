@@ -125,7 +125,7 @@ async function Home() {
           </div>
           <div className="relative lg:mt-4 lg:ml-4">
             <div className="absolute top-3 left-3 hidden h-full w-full bg-ochre/10 lg:block" />
-            <article className="relative flex min-h-[340px] flex-col bg-card p-7 shadow-[0_30px_70px_-42px_rgba(21,23,35,0.55)] sm:p-8">
+            <article className="relative flex min-h-[340px] flex-col bg-card p-7 shadow-[var(--card-shadow)] sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ochre">
                   <Sparkles className="h-3.5 w-3.5" />

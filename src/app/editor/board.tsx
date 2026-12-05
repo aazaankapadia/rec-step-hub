@@ -152,7 +152,7 @@ export function EditorBoard({
               <Input id="term-label" name="term_label" required maxLength={40} defaultValue={settings.termLabel} />
             </div>
             <label className="flex h-10 items-center gap-2 text-sm">
-              <input type="checkbox" name="term_active" defaultChecked={settings.termActive} className="h-4 w-4 accent-[#151723]" />
+              <input type="checkbox" name="term_active" defaultChecked={settings.termActive} className="h-4 w-4 accent-ochre" />
               Term is in session
             </label>
           </div>

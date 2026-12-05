@@ -93,7 +93,7 @@ export function PageIntro({
 export function SiteFooter({ settings }: { settings: Settings }) {
   const when = meetingLine(settings);
   return (
-    <footer className="mt-auto border-t border-border bg-[#f4f1eb]/80">
+    <footer className="mt-auto border-t border-border bg-secondary/80">
       <div className="shell grid gap-10 py-14 md:grid-cols-[1.4fr_0.7fr_0.8fr]">
         <div>
           <p className="flex items-baseline gap-3">

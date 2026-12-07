@@ -35,6 +35,10 @@ Items marked **Example** are placeholders so the pages are not blank. The snack 
 
 Until `SITE_PASSWORD` is set, the site stays on the password page. Until `EDITOR_PASSWORD` is set, nobody can change the pages. After five wrong tries, that visitor waits five minutes. Search engines are asked not to index any page.
 
+## Phone app
+
+The Android and iPhone projects are in `mobile/`. They open the Netlify site. Store upload steps are in `mobile/README.md`.
+
 ## Netlify
 
 Connect this repository in Netlify. The build command is `npm run build` and the publish directory is `.next`. Netlify detects Next.js on its own.

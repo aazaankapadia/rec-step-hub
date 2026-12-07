@@ -35,6 +35,12 @@ Items marked **Example** are placeholders so the pages are not blank. The snack 
 
 Until `SITE_PASSWORD` is set, the site stays on the password page. Until `EDITOR_PASSWORD` is set, nobody can change the pages. After five wrong tries, that visitor waits five minutes. Search engines are asked not to index any page.
 
+## Netlify
+
+Connect this repository in Netlify. The build command is `npm run build` and the publish directory is `.next`. Netlify detects Next.js on its own.
+
+In the site’s environment variables, set `SITE_PASSWORD`, `EDITOR_PASSWORD`, and `DATABASE_URL`. Do not commit those values. `DATABASE_URL` must be a Postgres connection string, or saved notes disappear between visits. After you change a variable, start a new deploy so the live site picks it up.
+
 ## Data
 
 The app stores its own notes. Locally it uses an in-memory database, so edits disappear when the dev server stops. The published app keeps them in its Postgres database.

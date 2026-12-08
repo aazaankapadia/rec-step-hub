@@ -20,9 +20,9 @@ import { addDays, excerpt, formatLongDate, meetingSentence, todayISO } from "@/l
 
 const features = [
   {
-    href: "/calendar",
-    title: "Calendar",
-    body: "A month at a glance, with every class day, event, and trip in one grid.",
+    href: "/pre-primary#class-calendar",
+    title: "Class calendars",
+    body: "REC dates on the Pre-Primary and Primary pages, STEP dates by grade on Secondary.",
     icon: CalendarDays,
   },
   {
@@ -102,9 +102,9 @@ async function Home() {
                 </Link>
               </Button>
               <Button asChild variant="outline">
-                <Link href="/calendar">
+                <Link href="/pre-primary#class-calendar">
                   <CalendarDays className="h-4 w-4" />
-                  Open the calendar
+                  Class calendars
                 </Link>
               </Button>
             </div>
@@ -175,7 +175,7 @@ async function Home() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">On the horizon</p>
             <h2 className="mt-3 font-display text-4xl tracking-tight">This week at REC</h2>
             <p className="mt-3 max-w-xl text-muted">
-              A short look ahead. Open the calendar for the full month, or any card for the complete details.
+              A short look ahead. Your level page has the full class calendar. Open any card for the complete details.
             </p>
           </div>
           <Link href="/events" className="text-sm font-medium hover:text-ochre">

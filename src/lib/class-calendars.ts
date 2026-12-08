@@ -77,7 +77,7 @@ export const REC_CALENDAR: ClassSchedule[] = [
   {
     key: "rec",
     name: "REC",
-    meta: "Pre-Primary & Primary · Saturdays · 35 weeks",
+    meta: "Pre-Primary & Primary · Saturdays",
     entries: REC_ENTRIES,
   },
 ];

@@ -15,3 +15,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Working on this repo (all people and agents)
+
+Several people and coding agents edit this site. Follow these rules.
+
+Work on a new branch and open a pull request. Do not push straight to main: every push to main goes live on Netlify right away. Netlify builds a preview link for each pull request, so check it before merging.
+
+Run npm run build and make sure it passes before pushing. A failing build leaves the live site stuck on the last good version with no visible warning.
+
+The mobile folder is the phone app (Capacitor). Keep "mobile" in the exclude list of the root tsconfig.json, or the website build fails type checking.
+
+Do not remove the head-cleanup step in the theme script in src/app/layout.tsx. It strips the comment Netlify injects into the page head, which otherwise breaks React hydration (error #418).

@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 const links = [
   ...LEVELS.map((level) => ({ href: level.href, label: level.name, level: true })),
-  { href: "/calendar", label: "Calendar", level: false },
   { href: "/events", label: "Events", level: false },
   { href: "/field-trips", label: "Field Trips", level: false },
   { href: "/announcements", label: "Announcements", level: false },

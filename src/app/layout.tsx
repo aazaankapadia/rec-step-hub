@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{if(localStorage.getItem('rec-hub-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}})();",
+              "(function(){try{var h=document.head,n=h&&h.firstChild;while(n){var x=n.nextSibling;if(n.nodeType===8||(n.nodeType===3&&!n.nodeValue.trim()))h.removeChild(n);n=x}}catch(e){}try{if(localStorage.getItem('rec-hub-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}})();",
           }}
         />
       </head>

@@ -126,7 +126,6 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">The week</p>
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link className="hover:text-ochre" href="/announcements">Announcements</Link></li>
-            <li><Link className="hover:text-ochre" href="/calendar">Calendar</Link></li>
             <li><Link className="hover:text-ochre" href="/events">Events</Link></li>
           </ul>
         </div>

@@ -186,7 +186,18 @@ export const STEP_CALENDAR: ClassSchedule[] = [
   },
 ];
 
-export function calendarsForLevel(slug: string): { program: "REC" | "STEP"; schedules: ClassSchedule[] } {
-  if (slug === "secondary") return { program: "STEP", schedules: STEP_CALENDAR };
-  return { program: "REC", schedules: REC_CALENDAR };
+export const LEVEL_STAFF: Record<string, string> = {
+  "pre-primary": "Principal: Alia Mullani",
+  primary: "Principals: Ali Melad and Mina Qulizada",
+  secondary: "Teacher: Mr. Ali · Principal: Faheem Chunara",
+};
+
+export function calendarsForLevel(slug: string): {
+  program: "REC" | "STEP";
+  schedules: ClassSchedule[];
+  staff: string;
+} {
+  const staff = LEVEL_STAFF[slug] ?? "";
+  if (slug === "secondary") return { program: "STEP", schedules: STEP_CALENDAR, staff };
+  return { program: "REC", schedules: REC_CALENDAR, staff };
 }

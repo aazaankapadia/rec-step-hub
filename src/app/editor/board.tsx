@@ -1,4 +1,4 @@
-import { clearExamples, deleteEvents, removeRecord, saveAnnouncement, saveCalendarItem, saveClass, saveLevelNote, saveResource, saveSettings, signOut } from "@/app/editor/actions";
+import { clearExamples, deleteEvents, removeRecord, saveAnnouncement, saveCalendarEntry, saveCalendarItem, saveClass, saveLevelNote, saveResource, saveSettings, signOut } from "@/app/editor/actions";
 import { ExampleMark } from "@/components/chrome";
 import { EditorForm } from "@/components/editor-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -7,17 +7,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatLongDate, WEEKDAY_OPTIONS } from "@/lib/format";
 import type { CalendarItem, ClassLevel, HubContent, Resource } from "@/lib/types";
+import { SCHEDULES, type CalendarRow } from "@/lib/class-calendar-store";
 
 const field = "grid gap-2";
 
 export function EditorBoard({
   content,
+  calendarRows,
   today,
   examples,
   notice,
   tone,
 }: {
   content: HubContent;
+  calendarRows: CalendarRow[];
   today: string;
   examples: number;
   notice: string;
@@ -64,6 +67,7 @@ export function EditorBoard({
         <a className="hover:text-ochre" href="#settings">Class time & place</a>
         <a className="hover:text-ochre" href="#classes">Class levels</a>
         <a className="hover:text-ochre" href="#levels">Level notes</a>
+        <a className="hover:text-ochre" href="#calendars">Class calendars</a>
         <a className="hover:text-ochre" href="#events">Events</a>
         <a className="hover:text-ochre" href="#trips">Field trips</a>
         <a className="hover:text-ochre" href="#resources">Resources</a>
@@ -219,6 +223,49 @@ export function EditorBoard({
               <SubmitButton className="w-fit">Save {level.name}</SubmitButton>
             </EditorForm>
           ))}
+        </div>
+      </section>
+
+      <section id="calendars" className="scroll-mt-40 border-t border-border py-12">
+        <h2 className="font-display text-3xl tracking-tight">Class calendars</h2>
+        <p className="mt-2 max-w-xl text-sm text-muted">
+          The REC calendar shows on Pre-Primary and Primary. Each STEP grade shows as a tab on Secondary. Add a date, or open one to change or remove it. The next class is picked automatically.
+        </p>
+        <div className="mt-6 grid gap-4">
+          {SCHEDULES.map((schedule) => {
+            const rows = calendarRows.filter((row) => row.scheduleKey === schedule.key);
+            return (
+              <details key={schedule.key} id={`cal-${schedule.key}`} className="scroll-mt-40 border border-border bg-card p-5">
+                <summary className="cursor-pointer">
+                  <span className="font-display text-2xl tracking-tight">{schedule.key === "rec" ? "REC (Pre-Primary & Primary)" : `STEP ${schedule.name}`}</span>
+                  <span className="ml-3 text-sm text-muted">{rows.length} dates</span>
+                </summary>
+                <EditorForm action={saveCalendarEntry} className="mt-5 grid gap-4 border border-dashed border-border p-4">
+                  <p className="text-sm font-semibold">Add a date</p>
+                  <CalendarFields scheduleKey={schedule.key} idPrefix={`new-${schedule.key}`} />
+                  <SubmitButton className="w-fit">Add date</SubmitButton>
+                </EditorForm>
+                <ol className="mt-5 grid gap-2">
+                  {rows.map((row) => (
+                    <li key={row.id} className="border border-border p-3">
+                      <details>
+                        <summary className="cursor-pointer text-sm">
+                          <span className="font-semibold">{formatLongDate(row.date)}</span>
+                          <span className="text-muted"> · {calendarSummary(row)}</span>
+                        </summary>
+                        <EditorForm action={saveCalendarEntry} className="mt-4 grid gap-4">
+                          <input type="hidden" name="id" value={row.id} />
+                          <CalendarFields scheduleKey={schedule.key} idPrefix={row.id} row={row} />
+                          <SubmitButton className="w-fit">Save date</SubmitButton>
+                        </EditorForm>
+                        <Remove table="class_calendar_entries" id={row.id} anchor="calendars" label={`${formatLongDate(row.date)} (${schedule.name})`} />
+                      </details>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            );
+          })}
         </div>
       </section>
 
@@ -465,5 +512,53 @@ function ResourceEditor({ item }: { item: Resource }) {
       </details>
       <Remove table="resources" id={item.id} anchor="resources" label={item.title} />
     </article>
+  );
+}
+
+function calendarSummary(row: CalendarRow): string {
+  if (row.kind === "off") return `No class: ${row.note || "day off"}`;
+  if (row.kind === "event") return `Event: ${row.topic}`;
+  const label = [row.week ? `Week ${row.week}` : "", row.unit].filter(Boolean).join(" · ") || "Class";
+  return [label, row.topic, row.note].filter(Boolean).join(" · ");
+}
+
+function CalendarFields({ scheduleKey, idPrefix, row }: { scheduleKey: string; idPrefix: string; row?: CalendarRow }) {
+  const id = (name: string) => `${idPrefix}-${name}`;
+  return (
+    <>
+      <input type="hidden" name="schedule_key" value={scheduleKey} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className={field}>
+          <Label htmlFor={id("date")}>Date</Label>
+          <Input id={id("date")} name="entry_date" type="date" required defaultValue={row?.date} />
+        </div>
+        <div className={field}>
+          <Label htmlFor={id("kind")}>Type</Label>
+          <select id={id("kind")} name="kind" defaultValue={row?.kind ?? "class"} className="h-10 rounded-[4px] border border-border bg-card px-3 text-sm">
+            <option value="class">Class</option>
+            <option value="off">No class</option>
+            <option value="event">Event</option>
+          </select>
+        </div>
+        <div className={field}>
+          <Label htmlFor={id("week")}>Week number</Label>
+          <Input id={id("week")} name="week" inputMode="numeric" maxLength={2} placeholder="e.g. 8" defaultValue={row?.week ?? ""} />
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className={field}>
+          <Label htmlFor={id("unit")}>Unit (classes only)</Label>
+          <Input id={id("unit")} name="unit" maxLength={60} placeholder="e.g. 2.3 or Field Trip A" defaultValue={row?.unit} />
+        </div>
+        <div className={field}>
+          <Label htmlFor={id("topic")}>Topic, or event name</Label>
+          <Input id={id("topic")} name="topic" maxLength={200} placeholder="e.g. Faith and revelation" defaultValue={row?.topic} />
+        </div>
+      </div>
+      <div className={field}>
+        <Label htmlFor={id("note")}>Reminder, or reason for no class</Label>
+        <Input id={id("note")} name="note" maxLength={200} placeholder="e.g. Winter Break, or Bring a water bottle" defaultValue={row?.note} />
+      </div>
+    </>
   );
 }

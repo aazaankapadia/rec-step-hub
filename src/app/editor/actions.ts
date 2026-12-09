@@ -15,6 +15,7 @@ import { sql } from "@/lib/db";
 import { WEEKDAY_OPTIONS } from "@/lib/format";
 import { cleanDate, cleanOrder, cleanText, readLink, recordId } from "@/lib/guards";
 import { levelBySlug } from "@/lib/levels";
+import { SCHEDULE_KEYS } from "@/lib/class-calendar-store";
 import { isSiteVisitor } from "@/lib/site-auth";
 
 async function requireEditor() {
@@ -286,6 +287,7 @@ export async function removeRecord(formData: FormData) {
     else if (table === "calendar_items") await sql("delete from calendar_items where id = $1", [id]);
     else if (table === "classes") await sql("delete from classes where id = $1", [id]);
     else if (table === "resources") await sql("delete from resources where id = $1", [id]);
+    else if (table === "class_calendar_entries") await sql("delete from class_calendar_entries where id = $1", [id]);
     else redirect("/editor?error=save");
   } catch (error) {
     bail(error, `/editor?error=save#${anchor}`);
@@ -331,4 +333,43 @@ export async function clearExamples() {
     bail(error, "/editor?error=save");
   }
   redirect("/editor?saved=examples");
+}
+
+export async function saveCalendarEntry(formData: FormData) {
+  await requireEditor();
+  const scheduleKey = cleanText(formData.get("schedule_key"), 40);
+  const anchor = `cal-${scheduleKey}`;
+  if (!SCHEDULE_KEYS.includes(scheduleKey)) redirect("/editor?error=save#calendars");
+  const date = cleanDate(formData.get("entry_date"));
+  if (!date) redirect(`/editor?error=date#${anchor}`);
+  const kindRaw = cleanText(formData.get("kind"), 10);
+  const kind = kindRaw === "off" || kindRaw === "event" ? kindRaw : "class";
+  const weekText = cleanText(formData.get("week"), 3);
+  if (weekText && !/^\d{1,2}$/.test(weekText)) redirect(`/editor?error=week#${anchor}`);
+  const week = kind === "class" && weekText ? Number(weekText) : null;
+  const unit = kind === "class" ? cleanText(formData.get("unit"), 60) : "";
+  const topic = kind === "off" ? "" : cleanText(formData.get("topic"), 200);
+  const note = cleanText(formData.get("note"), 200);
+  if (kind === "off" && !note) redirect(`/editor?error=reason#${anchor}`);
+  if (kind === "event" && !topic) redirect(`/editor?error=title#${anchor}`);
+  const id = recordId(formData.get("id"));
+  try {
+    const existing = id ? await sql("select id from class_calendar_entries where id = $1", [id]) : [];
+    if (id && existing.length > 0) {
+      await sql(
+        "update class_calendar_entries set entry_date = $2, kind = $3, week = $4, unit = $5, topic = $6, note = $7 where id = $1",
+        [id, date, kind, week, unit, topic, note],
+      );
+    } else {
+      const count = await sql<{ n: number | string }>("select count(*)::int as n from class_calendar_entries");
+      if (Number(count[0]?.n ?? 0) >= 600) redirect(`/editor?error=limit#${anchor}`);
+      await sql(
+        "insert into class_calendar_entries (id, schedule_key, entry_date, kind, week, unit, topic, note) values ($1, $2, $3, $4, $5, $6, $7, $8)",
+        [crypto.randomUUID(), scheduleKey, date, kind, week, unit, topic, note],
+      );
+    }
+  } catch (error) {
+    bail(error, `/editor?error=save#${anchor}`);
+  }
+  redirect(`/editor?saved=calendar#${anchor}`);
 }

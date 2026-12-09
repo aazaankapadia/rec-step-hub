@@ -3,7 +3,7 @@ import { ExampleMark, PageIntro } from "@/components/chrome";
 import { LEVELS, levelBySlug } from "@/lib/levels";
 import { getContent } from "@/lib/content";
 import { ClassCalendar } from "@/components/class-calendar";
-import { calendarsForLevel } from "@/lib/class-calendars";
+import { loadLevelCalendars } from "@/lib/class-calendar-store";
 
 export async function LevelView({ slug }: { slug: string }) {
   const level = levelBySlug(slug);
@@ -11,7 +11,7 @@ export async function LevelView({ slug }: { slug: string }) {
   const { levels, classes } = await getContent();
   const page = levels.find((item) => item.slug === level.slug);
   const body = page?.body.trim() ?? "";
-  const calendar = calendarsForLevel(level.slug);
+  const calendar = await loadLevelCalendars(level.slug);
   const match = classes.find((item) => item.name.trim().toLowerCase() === level.name.toLowerCase());
 
   return (

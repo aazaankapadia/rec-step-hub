@@ -23,7 +23,8 @@ const noopSubscribe = () => () => {};
 const serverToday = () => null;
 
 function weekLabel(entry: Extract<CalendarEntry, { kind: "class" }>) {
-  return entry.unit ? `Week ${entry.week} · ${entry.unit}` : `Week ${entry.week}`;
+  const parts = [entry.week ? `Week ${entry.week}` : "", entry.unit ?? ""].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "Class";
 }
 
 function DateBlock({ iso, muted = false }: { iso: string; muted?: boolean }) {

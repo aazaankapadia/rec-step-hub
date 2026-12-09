@@ -5,6 +5,7 @@ import { isEditor } from "@/lib/auth";
 import { exampleCount, getContent } from "@/lib/content";
 import { todayISO } from "@/lib/format";
 import { EditorBoard } from "@/app/editor/board";
+import { readCalendarRows } from "@/lib/class-calendar-store";
 
 export const metadata = {
   title: "Editor",
@@ -20,6 +21,8 @@ const errors: Record<string, string> = {
   day: "Choose a weekday for class.",
   settings: "Fill in the class time, location, and doors note.",
   order: "Order needs to be a whole number from 0 to 999.",
+  week: "Week needs to be a number, like 8. Leave it empty if there is none.",
+  reason: "Add a reason for the day off, like Winter Break.",
 };
 
 const saved: Record<string, string> = {
@@ -30,6 +33,7 @@ const saved: Record<string, string> = {
   class: "Class timings are updated.",
   level: "That level note is saved.",
   resource: "The resource is updated.",
+  calendar: "The class calendar is updated.",
   deleted: "Removed.",
   events: "Events are deleted. Field trips stay.",
   examples: "Example items are removed. The snack volunteers note stays.",
@@ -59,10 +63,12 @@ async function Editor({
   const savedKey = typeof params.saved === "string" ? params.saved : "";
   const notice = errors[errorKey] ?? saved[savedKey] ?? "";
   const tone = errorKey ? "error" : "saved";
+  const calendarRows = (await readCalendarRows()) ?? [];
 
   return (
     <EditorBoard
       content={content}
+      calendarRows={calendarRows}
       today={todayISO()}
       examples={exampleCount(content)}
       notice={notice}

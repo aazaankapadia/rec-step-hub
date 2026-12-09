@@ -1,5 +1,5 @@
 // Class calendars for 2026–27.
-// REC (Pre-Primary & Primary): "Rec 2026-2027 calendar" sheet from Mr. Faheem.
+// REC (Pre-Primary & Primary): "REC 2026-27 - Shared Calendar" sheet (PP & Primary tab).
 // STEP (Secondary): "DC STEP Schedule 2026-27" sheet, one schedule per grade tab.
 // To change a date or topic, edit the rows below. Dates are YYYY-MM-DD.
 
@@ -29,9 +29,8 @@ const ev = (date: string, title: string): CalendarEntry => ({ kind: "event", dat
 /* ---------- REC: Pre-Primary & Primary ---------- */
 
 const REC_ENTRIES: CalendarEntry[] = [
-  ev("2026-08-23", "Virtual Back to REC"),
-  c("2026-08-29", 1, undefined, undefined, "Teacher Meet and Greet"),
-  off("2026-09-05", "Labor Day (in-service week)"),
+  c("2026-08-29", 1, undefined, undefined, "First Day of REC"),
+  off("2026-09-05", "Labor Day"),
   c("2026-09-12", 2, undefined, undefined, "Rites and Ceremonies Kickoff"),
   c("2026-09-19", 3),
   c("2026-09-26", 4),
@@ -41,11 +40,11 @@ const REC_ENTRIES: CalendarEntry[] = [
   c("2026-10-24", 8),
   c("2026-10-31", 9),
   c("2026-11-07", 10),
-  c("2026-11-14", 11),
+  c("2026-11-14", 11, undefined, undefined, "Ginan / Qasidah Mehfil & Friendsgiving"),
   c("2026-11-21", 12),
   off("2026-11-28", "Thanksgiving Break"),
   c("2026-12-05", 13),
-  c("2026-12-12", 14, undefined, undefined, "Ginan / Qasidah Mehfil"),
+  c("2026-12-12", 14),
   c("2026-12-19", 15),
   off("2026-12-26", "Winter Break"),
   off("2027-01-02", "Winter Break"),
@@ -70,7 +69,7 @@ const REC_ENTRIES: CalendarEntry[] = [
   c("2027-05-15", 33),
   off("2027-05-22", "Memorial Day"),
   c("2027-05-29", 34),
-  c("2027-06-05", 35, undefined, undefined, "Come See Us Shine · Last Day of REC"),
+  c("2027-06-05", 35, undefined, undefined, "Come See Us Shine (CSUS) · Last Day of REC"),
 ];
 
 export const REC_CALENDAR: ClassSchedule[] = [

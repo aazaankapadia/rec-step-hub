@@ -92,9 +92,11 @@ function Row({ entry, isNext }: { entry: CalendarEntry; isNext: boolean }) {
 export function ClassCalendar({
   program,
   schedules,
+  staff,
 }: {
   program: "REC" | "STEP";
   schedules: ClassSchedule[];
+  staff?: string;
 }) {
   const [active, setActive] = useState(0);
   // Today is read in the browser after the page loads, so the server and
@@ -118,11 +120,7 @@ export function ClassCalendar({
             {schedule.meta} · {classCount} classes
           </p>
         </div>
-        {program === "STEP" ? (
-          <p className="text-sm text-muted">Teacher: Mr. Ali · Principal: Mr. Faheem</p>
-        ) : (
-          <p className="text-sm text-muted">Principal: Mr. Faheem</p>
-        )}
+        {staff ? <p className="text-sm text-muted">{staff}</p> : null}
       </div>
 
       {schedules.length > 1 ? (

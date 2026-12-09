@@ -62,7 +62,7 @@ export async function LevelView({ slug }: { slug: string }) {
           </aside>
         )}
       </div>
-      <ClassCalendar program={calendar.program} schedules={calendar.schedules} />
+      <ClassCalendar program={calendar.program} schedules={calendar.schedules} staff={calendar.staff} />
     </main>
   );
 }

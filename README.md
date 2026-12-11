@@ -43,7 +43,7 @@ The Android and iPhone projects are in `mobile/`. They open the Netlify site. St
 
 Connect this repository in Netlify. The build command is `npm run build` and the publish directory is `.next`. Netlify detects Next.js on its own.
 
-In the site’s environment variables, set `SITE_PASSWORD` and `EDITOR_PASSWORD`. Do not commit those values. The site stores its data in the project’s Netlify Database, which Netlify connects automatically (`NETLIFY_DB_URL`) and sets up from `netlify/database/migrations` on every deploy. To use another Postgres instead, set `DATABASE_URL`. With no database, saved notes disappear between visits. After you change a variable, start a new deploy so the live site picks it up.
+In the site’s environment variables, set `SITE_PASSWORD`, `EDITOR_PASSWORD`, and `DATABASE_URL`. Do not commit those values. `DATABASE_URL` must be a Postgres connection string, or saved notes disappear between visits. After you change a variable, start a new deploy so the live site picks it up.
 
 ## Data
 

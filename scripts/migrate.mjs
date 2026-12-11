@@ -11,8 +11,19 @@ if (url === "" || files.length === 0) {
 }
 // The session lock needs a direct connection: DATABASE_URL may go through a
 // transaction pooler, which would keep the lock after this script exits.
+// Without DATABASE_URL_UNPOOLED, a Neon pooled address ("-pooler" in the host)
+// is turned into the direct one by dropping "-pooler".
+function direct(address) {
+  try {
+    const parsed = new URL(address);
+    parsed.hostname = parsed.hostname.replace("-pooler.", ".");
+    return parsed.toString();
+  } catch {
+    return address;
+  }
+}
 const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
+  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || direct(url),
 });
 await client.connect();
 try {

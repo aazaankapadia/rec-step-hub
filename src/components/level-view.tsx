@@ -12,7 +12,8 @@ export async function LevelView({ slug }: { slug: string }) {
   const page = levels.find((item) => item.slug === level.slug);
   const body = page?.body.trim() ?? "";
   const calendar = await loadLevelCalendars(level.slug);
-  const match = classes.find((item) => item.name.trim().toLowerCase() === level.name.toLowerCase());
+  const names = level.slug === "secondary" ? ["step", "secondary"] : [level.name.toLowerCase()];
+  const match = classes.find((item) => names.includes(item.name.trim().toLowerCase()));
 
   return (
     <main className="shell py-14 lg:py-20">

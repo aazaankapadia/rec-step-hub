@@ -134,7 +134,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link className="hover:text-ochre" href="/pre-primary">Pre-Primary</Link></li>
             <li><Link className="hover:text-ochre" href="/primary">Primary</Link></li>
-            <li><Link className="hover:text-ochre" href="/secondary">Secondary</Link></li>
+            <li><Link className="hover:text-ochre" href="/step">STEP</Link></li>
             <li><Link className="hover:text-ochre" href="/class-timings">Class timings</Link></li>
             <li><Link className="hover:text-ochre" href="/field-trips">Field trips</Link></li>
             <li><Link className="hover:text-ochre" href="/resources">Resources & forms</Link></li>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CalendarEntry, ClassSchedule } from "@/lib/class-calendars";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -100,6 +100,12 @@ export function ClassCalendar({
   staff?: string;
 }) {
   const [active, setActive] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  // The calendar streams in after the page starts loading, so the browser's own
+  // jump to #class-calendar happens too early. Jump once it is on the page.
+  useEffect(() => {
+    if (window.location.hash === "#class-calendar") sectionRef.current?.scrollIntoView();
+  }, []);
   // Today is read in the browser after the page loads, so the server and
   // browser render the same markup first (no hydration mismatch).
   const today = useSyncExternalStore(noopSubscribe, localToday, serverToday);
@@ -112,7 +118,7 @@ export function ClassCalendar({
   }, [schedule, today]);
 
   return (
-    <section id="class-calendar" className="mt-14 scroll-mt-40" aria-label={`${program} class calendar`}>
+    <section ref={sectionRef} id="class-calendar" className="mt-14 scroll-mt-40" aria-label={`${program} class calendar`}>
       <div className="flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">{program} calendar 2026–27</p>

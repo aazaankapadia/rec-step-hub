@@ -202,7 +202,7 @@ export function EditorBoard({
       <section id="levels" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Level notes</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          Pre-Primary, Primary, and Secondary each have a tab in the menu. What you write here is what families read on that tab.
+          Pre-Primary, Primary, and STEP each have a tab in the menu. What you write here is what families read on that tab.
         </p>
         <div className="mt-6 grid gap-6">
           {content.levels.map((level) => (
@@ -229,7 +229,7 @@ export function EditorBoard({
       <section id="calendars" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class calendars</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          The REC calendar shows on Pre-Primary and Primary. Each STEP grade shows as a tab on Secondary. Add a date, or open one to change or remove it. The next class is picked automatically.
+          The REC calendar shows on Pre-Primary and Primary. Each STEP grade shows as a tab on the STEP page. Add a date, or open one to change or remove it. The next class is picked automatically.
         </p>
         <div className="mt-6 grid gap-4">
           {SCHEDULES.map((schedule) => {

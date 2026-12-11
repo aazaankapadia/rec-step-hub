@@ -1,6 +1,6 @@
 // Class calendars for 2026–27.
 // REC (Pre-Primary & Primary): "REC 2026-27 - Shared Calendar" sheet (PP & Primary tab).
-// STEP (Secondary): "DC STEP Schedule 2026-27" sheet, one schedule per grade tab.
+// STEP: "DC STEP Schedule 2026-27" sheet, one schedule per grade tab.
 // To change a date or topic, edit the rows below. Dates are YYYY-MM-DD.
 
 export type CalendarEntry =
@@ -81,7 +81,7 @@ export const REC_CALENDAR: ClassSchedule[] = [
   },
 ];
 
-/* ---------- STEP: Secondary, by grade ---------- */
+/* ---------- STEP, by grade ---------- */
 
 const GRADE_7_8: CalendarEntry[] = [
   c("2026-08-29", 1, "Introduction", "Class Welcome and Culture"),

@@ -35,7 +35,7 @@ export async function LevelView({ slug }: { slug: string }) {
         })}
       </nav>
       <PageIntro
-        eyebrow="Level notes"
+        eyebrow={`Level notes · ${level.grades}`}
         title={level.name}
         lede={`Specific notes for ${level.name}. The principal team writes them, and this is where families read them.`}
       />

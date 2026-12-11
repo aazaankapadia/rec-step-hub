@@ -17,6 +17,7 @@ import { EmptyState, ExampleMark, PageFallback } from "@/components/chrome";
 import { Button } from "@/components/ui/button";
 import { exampleCount, getContent } from "@/lib/content";
 import { addDays, excerpt, formatLongDate, meetingSentence, todayISO } from "@/lib/format";
+import { gradesForClassName } from "@/lib/levels";
 
 const features = [
   {
@@ -240,10 +241,17 @@ async function Home() {
             {classes.slice(0, 4).map((level) => (
               <div key={level.id} className="border-b border-border px-5 py-4 last:border-b-0">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-display text-xl">{level.name}</h3>
+                  <h3 className="font-display text-xl">
+                    {level.name}
+                    {gradesForClassName(level.name) ? (
+                      <span className="ml-2 align-middle font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">
+                        {gradesForClassName(level.name)}
+                      </span>
+                    ) : null}
+                  </h3>
                   {level.isExample ? <ExampleMark /> : null}
                 </div>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 whitespace-pre-line text-sm text-muted">
                   {level.schedule}
                   {level.room ? ` · ${level.room}` : ""}
                 </p>

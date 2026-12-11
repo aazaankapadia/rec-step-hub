@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { EmptyState, ExampleMark, PageFallback, PageIntro } from "@/components/chrome";
 import { getContent } from "@/lib/content";
 import { meetingSentence } from "@/lib/format";
+import { gradesForClassName } from "@/lib/levels";
 
 export const metadata = { title: "Class timings" };
 
@@ -45,7 +46,12 @@ async function ClassTimings() {
             {classes.map((level) => (
               <article key={level.id} className="border border-border bg-card p-6">
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-display text-[1.7rem] tracking-tight">{level.name}</h2>
+                  <div>
+                    <h2 className="font-display text-[1.7rem] tracking-tight">{level.name}</h2>
+                    {gradesForClassName(level.name) ? (
+                      <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">{gradesForClassName(level.name)}</p>
+                    ) : null}
+                  </div>
                   {level.isExample ? <ExampleMark /> : null}
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-ink">{level.schedule}</p>

@@ -22,7 +22,7 @@ const features = [
   {
     href: "/pre-primary#class-calendar",
     title: "Class calendars",
-    body: "REC dates on the Pre-Primary and Primary pages, STEP dates by grade on Secondary.",
+    body: "REC dates on the Pre-Primary and Primary pages, STEP dates by grade on the STEP page.",
     icon: CalendarDays,
   },
   {

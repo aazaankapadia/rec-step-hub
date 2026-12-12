@@ -10,12 +10,8 @@ import { LEVELS } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { href: "/", label: "Announcements", level: false },
   ...LEVELS.map((level) => ({ href: level.href, label: level.name, level: true })),
-  { href: "/events", label: "Events", level: false },
-  { href: "/field-trips", label: "Field Trips", level: false },
-  { href: "/announcements", label: "Announcements", level: false },
-  { href: "/class-timings", label: "Class Timings", level: false },
-  { href: "/resources", label: "Resources", level: false },
 ];
 
 export function Header() {
@@ -74,8 +70,11 @@ export function Header() {
       <nav className="hidden border-t border-border/70 lg:block">
         <div className="shell flex flex-wrap items-center gap-x-5 gap-y-2 py-3">
           {links.map((link, index) => {
-            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
-            const divider = index === LEVELS.length;
+            const active =
+              link.href === "/"
+                ? pathname === "/" || pathname.startsWith("/announcements")
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const divider = index === 1;
             return (
               <span key={link.href} className="contents">
                 {divider ? <span className="mx-1 hidden h-4 w-px bg-border xl:block" aria-hidden="true" /> : null}

@@ -21,7 +21,7 @@ async function Announcement({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main>
       <article className="shell max-w-3xl py-14 lg:py-20">
-        <BackLink href="/announcements" label="Announcements" />
+        <BackLink href="/" label="Announcements" />
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ochre">
             {formatLongDateWithYear(item.publishedOn)}

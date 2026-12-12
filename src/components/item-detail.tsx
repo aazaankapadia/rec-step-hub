@@ -6,8 +6,8 @@ import type { CalendarItem } from "@/lib/types";
 export function ItemDetail({ item }: { item: CalendarItem }) {
   const form = safeHttpUrl(item.formUrl);
   const back = item.kind === "trip"
-    ? { href: "/field-trips", label: "Field trips" }
-    : { href: "/events", label: "Events" };
+    ? { href: "/", label: "Announcements" }
+    : { href: "/", label: "Announcements" };
   const when = timeRange(item.startTime, item.endTime);
 
   return (

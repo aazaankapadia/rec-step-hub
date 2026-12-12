@@ -80,3 +80,13 @@ export async function loadLevelCalendars(slug: string) {
   });
   return { ...base, schedules };
 }
+
+// Every schedule (REC and each STEP grade), with the dates from the database.
+export async function loadAllSchedules(): Promise<ClassSchedule[]> {
+  const rows = await readCalendarRows();
+  if (!rows || rows.length === 0) return SCHEDULES;
+  return SCHEDULES.map((schedule) => ({
+    ...schedule,
+    entries: rows.filter((row) => row.scheduleKey === schedule.key).map(toEntry),
+  }));
+}

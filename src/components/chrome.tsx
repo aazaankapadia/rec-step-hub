@@ -110,7 +110,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             </span>
           </p>
           <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
-            A single, calm home for class timings, events, field trips, and weekly announcements,
+            A single, calm home for class calendars, upcoming events, and weekly announcements,
             maintained by the REC principal team and volunteer editors.
           </p>
           <p className="mt-5 flex items-start gap-2 text-sm text-ink/80">
@@ -125,8 +125,8 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">The week</p>
           <ul className="mt-4 space-y-3 text-sm">
-            <li><Link className="hover:text-ochre" href="/announcements">Announcements</Link></li>
-            <li><Link className="hover:text-ochre" href="/events">Events</Link></li>
+            <li><Link className="hover:text-ochre" href="/">Announcements</Link></li>
+            <li><Link className="hover:text-ochre" href="/step/snacks">STEP snack sign-ups</Link></li>
           </ul>
         </div>
         <div>
@@ -135,9 +135,6 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             <li><Link className="hover:text-ochre" href="/pre-primary">Pre-Primary</Link></li>
             <li><Link className="hover:text-ochre" href="/primary">Primary</Link></li>
             <li><Link className="hover:text-ochre" href="/step">STEP</Link></li>
-            <li><Link className="hover:text-ochre" href="/class-timings">Class timings</Link></li>
-            <li><Link className="hover:text-ochre" href="/field-trips">Field trips</Link></li>
-            <li><Link className="hover:text-ochre" href="/resources">Resources & forms</Link></li>
           </ul>
         </div>
       </div>

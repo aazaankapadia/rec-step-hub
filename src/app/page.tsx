@@ -1,62 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Bus,
-  CalendarDays,
-  Clock,
-  FileText,
-  Megaphone,
-  PartyPopper,
-  Quote,
-  Sparkles,
-} from "lucide-react";
-import { ItemCard } from "@/components/cards";
+import { ArrowRight, ArrowUpRight, CalendarDays, Quote, Sparkles } from "lucide-react";
+import { AnnouncementCard } from "@/components/cards";
 import { EmptyState, ExampleMark, PageFallback } from "@/components/chrome";
 import { Button } from "@/components/ui/button";
+import { loadAllSchedules } from "@/lib/class-calendar-store";
 import { exampleCount, getContent } from "@/lib/content";
-import { addDays, excerpt, formatLongDate, meetingSentence, todayISO } from "@/lib/format";
-import { gradesForClassName } from "@/lib/levels";
+import { addDays, excerpt, formatLongDate, todayISO } from "@/lib/format";
+import { nextClass, upcomingHighlights, whoFor, type Highlight } from "@/lib/highlights";
+import { LEVELS } from "@/lib/levels";
 
-const features = [
-  {
-    href: "/pre-primary#class-calendar",
-    title: "Class calendars",
-    body: "REC dates on the Pre-Primary and Primary pages, STEP dates by grade on the STEP page.",
-    icon: CalendarDays,
-  },
-  {
-    href: "/announcements",
-    title: "Announcements",
-    body: "The weekly note from the principals, newest first, always dated.",
-    icon: Megaphone,
-  },
-  {
-    href: "/class-timings",
-    title: "Class timings",
-    body: "Each class level, its schedule, its room, and its teachers.",
-    icon: Clock,
-  },
-  {
-    href: "/events",
-    title: "Events",
-    body: "Assemblies, family evenings, and everything in between.",
-    icon: PartyPopper,
-  },
-  {
-    href: "/field-trips",
-    title: "Field trips",
-    body: "Destinations, schedules, what to bring, and permission forms.",
-    icon: Bus,
-  },
-  {
-    href: "/resources",
-    title: "Resources & forms",
-    body: "Permission slips, term calendars, and class materials to download.",
-    icon: FileText,
-  },
-];
+export const metadata = { title: { absolute: "Announcements · REC And STEP" } };
 
 export default function HomePage() {
   return (
@@ -68,13 +22,37 @@ export default function HomePage() {
 
 async function Home() {
   const content = await getContent();
-  const { settings, announcements, items, classes } = content;
+  const { settings, announcements, items } = content;
+  const schedules = await loadAllSchedules();
   const today = todayISO();
   const latest = announcements[0];
-  const horizon = items.filter((item) => item.startsOn >= today && item.startsOn <= addDays(today, 7));
-  const when = meetingSentence(settings);
   const examples = exampleCount(content);
   const recent = latest ? latest.publishedOn >= addDays(today, -7) : false;
+
+  const rec = schedules.find((schedule) => schedule.key === "rec");
+  const recNext = rec ? nextClass(rec, today) : null;
+  const stepGrades = schedules
+    .filter((schedule) => schedule.key !== "rec")
+    .map((schedule) => ({ name: schedule.name, meta: schedule.meta, next: nextClass(schedule, today) }));
+
+  // Calendar events and field trips, plus real (non-example) events added in the Editor.
+  const editorItems: Highlight[] = items
+    .filter((item) => !item.isExample && item.startsOn >= today)
+    .map((item) => ({
+      date: item.startsOn,
+      title: item.title,
+      trip: item.kind === "trip",
+      scheduleKeys: ["all"],
+      href: item.kind === "trip" ? `/field-trips/${item.id}` : `/events/${item.id}`,
+    }));
+  const upcoming = [...upcomingHighlights(schedules, today), ...editorItems]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 8);
+
+  const levelCards = [
+    { level: LEVELS[0], next: recNext },
+    { level: LEVELS[1], next: recNext },
+  ];
 
   return (
     <main>
@@ -92,12 +70,12 @@ async function Home() {
               update.
             </h1>
             <p className="mt-6 max-w-md text-[17px] leading-7 text-muted">
-              Class timings, events, field trips, and the weekly note from the principals. No more
-              scrolling through long group chats to find out what time class starts.
+              The next class for every level, what is coming up, and the weekly note from the
+              principals. No more scrolling through long group chats to find out what time class starts.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild>
-                <Link href="/announcements">
+                <Link href={latest ? `/announcements/${latest.id}` : "#announcements"}>
                   Read this week&apos;s update
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -152,7 +130,7 @@ async function Home() {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
                   {latest?.author ?? "REC Principals"}
                 </p>
-                <Link href={latest ? `/announcements/${latest.id}` : "/announcements"} className="text-sm font-medium text-ink hover:text-ochre">
+                <Link href={latest ? `/announcements/${latest.id}` : "#announcements"} className="text-sm font-medium text-ink hover:text-ochre">
                   Full update →
                 </Link>
               </div>
@@ -165,107 +143,113 @@ async function Home() {
         <div className="shell pt-8">
           <p className="border border-ochre/30 bg-ochre/5 px-4 py-3 text-sm leading-6 text-ink/80">
             Items marked <span className="font-semibold">Example</span> are placeholders so the pages are not blank.
-            Replace them from the editor before sharing the link. The snack volunteers note is already a real post.
+            Replace them from the editor before sharing the link.
           </p>
         </div>
       ) : null}
 
+
       <section className="shell py-16 lg:py-20">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">On the horizon</p>
-            <h2 className="mt-3 font-display text-4xl tracking-tight">This week at REC</h2>
-            <p className="mt-3 max-w-xl text-muted">
-              A short look ahead. Your level page has the full class calendar. Open any card for the complete details.
-            </p>
-          </div>
-          <Link href="/events" className="text-sm font-medium hover:text-ochre">
-            All events →
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">Next class</p>
+        <h2 className="mt-3 font-display text-4xl tracking-tight">When each level meets next</h2>
+        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          {levelCards.map(({ level, next }) => (
+            <Link key={level.slug} href={level.href} className="group border border-border bg-card p-6 hover:border-ochre">
+              <span className="flex items-start justify-between gap-3">
+                <span>
+                  <span className="block font-display text-2xl tracking-tight">{level.name}</span>
+                  <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">{level.grades}</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-muted group-hover:text-ochre" />
+              </span>
+              {next ? (
+                <>
+                  <span className="mt-6 block font-display text-[1.6rem] leading-tight tracking-tight">{formatLongDate(next.date)}</span>
+                  <span className="mt-1 block text-sm text-muted">
+                    {settings.classTime ? `Starts ${settings.classTime} · ` : ""}
+                    {next.label}
+                  </span>
+                  {next.detail ? <span className="mt-2 block text-sm text-ink/80">{next.detail}</span> : null}
+                </>
+              ) : (
+                <span className="mt-6 block text-muted">No more classes on this year&apos;s calendar.</span>
+              )}
+            </Link>
+          ))}
+          <Link href="/step" className="group border border-border bg-card p-6 hover:border-ochre">
+            <span className="flex items-start justify-between gap-3">
+              <span>
+                <span className="block font-display text-2xl tracking-tight">STEP</span>
+                <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Grades 7–12</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-muted group-hover:text-ochre" />
+            </span>
+            <span className="mt-5 block divide-y divide-border">
+              {stepGrades.map((grade) => (
+                <span key={grade.name} className="flex items-baseline justify-between gap-3 py-2">
+                  <span className="whitespace-nowrap text-sm font-semibold">{grade.name}</span>
+                  <span className="text-right text-sm text-muted">
+                    {grade.next ? `${formatLongDate(grade.next.date)} · ${grade.meta.split(" · ")[0].replace(/^\w+day /, "")}` : "No more classes"}
+                  </span>
+                </span>
+              ))}
+            </span>
           </Link>
-        </div>
-        <div className="mt-8 grid gap-4">
-          {horizon.length === 0 ? (
-            <EmptyState
-              dashed={false}
-              title="Nothing scheduled just yet"
-              body="Upcoming events appear here as soon as the principal team adds them to the calendar."
-            />
-          ) : (
-            horizon.map((item) => <ItemCard key={item.id} item={item} />)
-          )}
         </div>
       </section>
 
       <section className="border-y border-border bg-secondary/70">
         <div className="shell py-16 lg:py-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">The one-stop shop</p>
-          <h2 className="mt-3 max-w-xl font-display text-4xl tracking-tight">Everything, in the place you expect it</h2>
-          <p className="mt-3 max-w-2xl text-muted">
-            Six sections, one link. Share it with grandparents, carpool drivers, and anyone helping get your children to class.
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">Coming up</p>
+          <h2 className="mt-3 font-display text-4xl tracking-tight">Upcoming events</h2>
+          <p className="mt-3 max-w-xl text-muted">
+            Events and field trips from the Pre-Primary, Primary, and STEP calendars. Each level page has its full calendar.
           </p>
-          <div className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => (
-              <Link key={feature.href} href={feature.href} className="group bg-card p-7 transition-colors hover:bg-secondary/50">
-                <span className="flex items-start justify-between">
-                  <feature.icon className="h-5 w-5 text-ochre" />
-                  <ArrowUpRight className="h-4 w-4 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ochre" />
-                </span>
-                <h3 className="mt-8 font-display text-2xl tracking-tight">{feature.title}</h3>
-                <p className="mt-2 text-[15px] leading-6 text-muted">{feature.body}</p>
-              </Link>
-            ))}
-          </div>
+          {upcoming.length === 0 ? (
+            <div className="mt-8">
+              <EmptyState dashed={false} title="Nothing scheduled just yet" body="Events appear here as soon as they are added to a class calendar." />
+            </div>
+          ) : (
+            <ul className="mt-8 divide-y divide-border border border-border bg-card">
+              {upcoming.map((item) => {
+                const inner = (
+                  <>
+                    <span className="w-52 shrink-0 text-sm font-semibold text-ink">{formatLongDate(item.date)}</span>
+                    <span className="min-w-0 flex-1 text-[15px] leading-6">
+                      {item.trip ? <span className="mr-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-sage">Field trip</span> : null}
+                      {item.title}
+                    </span>
+                    <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{whoFor(item.scheduleKeys)}</span>
+                  </>
+                );
+                const cls = "flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-baseline sm:gap-4";
+                return (
+                  <li key={`${item.date}-${item.title}`}>
+                    {item.href ? (
+                      <Link href={item.href} className={`${cls} hover:bg-secondary/50`}>
+                        {inner}
+                      </Link>
+                    ) : (
+                      <div className={cls}>{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </section>
 
-      <section className="shell grid items-start gap-10 py-16 lg:grid-cols-2 lg:py-20">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">
-            {settings.classDay} {settings.timeOfDay}
-          </p>
-          <h2 className="mt-3 font-display text-4xl tracking-tight">Class timings, without the guesswork</h2>
-          <p className="mt-4 max-w-md whitespace-pre-wrap text-muted">
-            {when} {settings.doorsNote}
-          </p>
-          <Button asChild variant="outline" className="mt-8">
-            <Link href="/class-timings">See all class levels →</Link>
-          </Button>
+      <section id="announcements" className="shell scroll-mt-32 py-16 lg:py-20">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">From the principals</p>
+        <h2 className="mt-3 font-display text-4xl tracking-tight">All announcements</h2>
+        <div className="mt-4">
+          {announcements.length === 0 ? (
+            <EmptyState title="No announcements yet" body="The first weekly update will appear here as soon as an editor publishes it." />
+          ) : (
+            announcements.map((item) => <AnnouncementCard key={item.id} item={item} />)
+          )}
         </div>
-        {classes.length === 0 ? (
-          <EmptyState
-            title="Class timings are being updated"
-            body="The schedule for this term will appear here shortly."
-          />
-        ) : (
-          <div className="border border-border bg-card">
-            {classes.slice(0, 4).map((level) => (
-              <div key={level.id} className="border-b border-border px-5 py-4 last:border-b-0">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-display text-xl">
-                    {level.name}
-                    {gradesForClassName(level.name) ? (
-                      <span className="ml-2 align-middle font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">
-                        {gradesForClassName(level.name)}
-                      </span>
-                    ) : null}
-                  </h3>
-                  {level.isExample ? <ExampleMark /> : null}
-                </div>
-                <p className="mt-1 whitespace-pre-line text-sm text-muted">
-                  {level.schedule}
-                  {level.room ? ` · ${level.room}` : ""}
-                </p>
-              </div>
-            ))}
-            {classes.length > 4 ? (
-              <div className="px-5 py-4 text-sm">
-                <Link href="/class-timings" className="font-medium hover:text-ochre">
-                  {classes.length - 4} more class {classes.length - 4 === 1 ? "level" : "levels"}
-                </Link>
-              </div>
-            ) : null}
-          </div>
-        )}
       </section>
 
       <section className="border-t border-border">

@@ -217,7 +217,7 @@ export async function saveCalendarItem(formData: FormData) {
 export async function saveClass(formData: FormData) {
   await requireEditor();
   const name = cleanText(formData.get("name"), 80);
-  const schedule = cleanText(formData.get("schedule"), 120);
+  const schedule = cleanText(formData.get("schedule"), 600);
   const room = cleanText(formData.get("room"), 120);
   const teachers = cleanText(formData.get("teachers"), 180);
   const notes = cleanText(formData.get("notes"), 800);

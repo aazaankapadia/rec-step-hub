@@ -181,7 +181,10 @@ export function EditorBoard({
             <Field label="Level" name="name" placeholder="Pre-Primary" required maxLength={80} />
             <Field label="Order" name="sort_order" type="number" placeholder="Next" min={0} max={999} />
           </div>
-          <Field label="Schedule" name="schedule" placeholder="Saturday, 6:30–8:00 p.m." required maxLength={120} />
+          <div className={field}>
+            <Label htmlFor="class-schedule">Schedule</Label>
+            <Textarea id="class-schedule" name="schedule" required maxLength={600} placeholder={"Saturday, 6:30–8:00 p.m.\nOne line per grade, for example Grade 7: Saturday 3:30–6:00 pm"} className="min-h-24" />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Room" name="room" placeholder="Room 2" maxLength={120} />
             <Field label="Teachers" name="teachers" placeholder="Names" maxLength={180} />
@@ -202,7 +205,7 @@ export function EditorBoard({
       <section id="levels" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Level notes</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          Pre-Primary, Primary, and STEP each have a tab in the menu. What you write here is what families read on that tab.
+          Pre-Primary, Primary, and Secondary each have a tab in the menu. What you write here is what families read on that tab.
         </p>
         <div className="mt-6 grid gap-6">
           {content.levels.map((level) => (
@@ -229,7 +232,7 @@ export function EditorBoard({
       <section id="calendars" className="scroll-mt-40 border-t border-border py-12">
         <h2 className="font-display text-3xl tracking-tight">Class calendars</h2>
         <p className="mt-2 max-w-xl text-sm text-muted">
-          The REC calendar shows on Pre-Primary and Primary. Each STEP grade shows as a tab on the STEP page. Add a date, or open one to change or remove it. The next class is picked automatically.
+          The REC calendar shows on Pre-Primary and Primary. Each Secondary grade shows as a tab on the Secondary page. Add a date, or open one to change or remove it. The next class is picked automatically.
         </p>
         <div className="mt-6 grid gap-4">
           {SCHEDULES.map((schedule) => {
@@ -237,7 +240,7 @@ export function EditorBoard({
             return (
               <details key={schedule.key} id={`cal-${schedule.key}`} className="scroll-mt-40 border border-border bg-card p-5">
                 <summary className="cursor-pointer">
-                  <span className="font-display text-2xl tracking-tight">{schedule.key === "rec" ? "REC (Pre-Primary & Primary)" : `STEP ${schedule.name}`}</span>
+                  <span className="font-display text-2xl tracking-tight">{schedule.key === "rec" ? "REC (Pre-Primary & Primary)" : `Secondary ${schedule.name}`}</span>
                   <span className="ml-3 text-sm text-muted">{rows.length} dates</span>
                 </summary>
                 <EditorForm action={saveCalendarEntry} className="mt-5 grid gap-4 border border-dashed border-border p-4">
@@ -377,14 +380,14 @@ function ClassEditor({ level }: { level: ClassLevel }) {
         <h3 className="font-display text-2xl">{level.name}</h3>
         {level.isExample ? <ExampleMark /> : null}
       </div>
-      <p className="mt-1 text-sm text-muted">{level.schedule}</p>
+      <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{level.schedule}</p>
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium text-ochre">Edit</summary>
         <EditorForm action={saveClass} className="mt-4 grid gap-4">
           <input type="hidden" name="id" value={level.id} />
           <Input name="name" required maxLength={80} defaultValue={level.name} aria-label="Level" />
           <Input name="sort_order" type="number" min={0} max={999} step={1} defaultValue={level.sortOrder} aria-label="Order" />
-          <Input name="schedule" required maxLength={120} defaultValue={level.schedule} aria-label="Schedule" />
+          <Textarea name="schedule" required maxLength={600} defaultValue={level.schedule} aria-label="Schedule" className="min-h-24" />
           <Input name="room" maxLength={120} defaultValue={level.room} aria-label="Room" />
           <Input name="teachers" maxLength={180} defaultValue={level.teachers} aria-label="Teachers" />
           <Textarea name="notes" maxLength={800} defaultValue={level.notes} aria-label="Notes" className="min-h-20" />

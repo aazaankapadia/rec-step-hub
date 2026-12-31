@@ -94,10 +94,13 @@ export function ClassCalendar({
   program,
   schedules,
   staff,
+  today: serverDay,
 }: {
-  program: "REC" | "STEP";
+  program: "REC" | "Secondary";
   schedules: ClassSchedule[];
   staff?: string;
+  // Today on the server. The browser's own date takes over once the page loads.
+  today: string;
 }) {
   const [active, setActive] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
@@ -108,14 +111,13 @@ export function ClassCalendar({
   }, []);
   // Today is read in the browser after the page loads, so the server and
   // browser render the same markup first (no hydration mismatch).
-  const today = useSyncExternalStore(noopSubscribe, localToday, serverToday);
+  const today = useSyncExternalStore(noopSubscribe, localToday, serverToday) ?? serverDay;
 
   const schedule = schedules[active] ?? schedules[0];
-  const classCount = schedule.entries.filter((e) => e.kind === "class").length;
-  const next = useMemo(() => {
-    if (!today) return null;
-    return schedule.entries.find((e) => e.kind === "class" && e.date >= today) ?? null;
-  }, [schedule, today]);
+  // Dates that have passed drop off the calendar by themselves.
+  const upcoming = useMemo(() => schedule.entries.filter((e) => e.date >= today), [schedule, today]);
+  const classCount = upcoming.filter((e) => e.kind === "class").length;
+  const next = useMemo(() => upcoming.find((e) => e.kind === "class") ?? null, [upcoming]);
 
   return (
     <section ref={sectionRef} id="class-calendar" className="mt-14 scroll-mt-40" aria-label={`${program} class calendar`}>
@@ -124,7 +126,7 @@ export function ClassCalendar({
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">{program} calendar 2026–27</p>
           <h2 className="mt-2 font-display text-3xl tracking-tight sm:text-4xl">Class schedule</h2>
           <p className="mt-2 text-[15px] text-muted">
-            {schedule.meta} · {classCount} classes
+            {schedule.meta} · {classCount} {classCount === 1 ? "class" : "classes"} to go
           </p>
         </div>
         {staff ? <p className="text-sm text-muted">{staff}</p> : null}
@@ -166,14 +168,14 @@ export function ClassCalendar({
             {next.topic && next.note ? <p className="mt-1 text-[15px] text-ink/80">📌 {next.note}</p> : null}
           </div>
         </div>
-      ) : today ? (
+      ) : (
         <p className="mt-6 border border-dashed border-border p-5 text-sm text-muted">
           No more classes on this calendar. See you next year.
         </p>
-      ) : null}
+      )}
 
       <ol className="mt-6 grid gap-3">
-        {schedule.entries.map((entry) => (
+        {upcoming.map((entry) => (
           <Row key={`${schedule.key}-${entry.date}`} entry={entry} isNext={next === entry} />
         ))}
       </ol>

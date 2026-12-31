@@ -192,11 +192,11 @@ export const LEVEL_STAFF: Record<string, string> = {
 };
 
 export function calendarsForLevel(slug: string): {
-  program: "REC" | "STEP";
+  program: "REC" | "Secondary";
   schedules: ClassSchedule[];
   staff: string;
 } {
   const staff = LEVEL_STAFF[slug] ?? "";
-  if (slug === "secondary") return { program: "STEP", schedules: STEP_CALENDAR, staff };
+  if (slug === "secondary") return { program: "Secondary", schedules: STEP_CALENDAR, staff };
   return { program: "REC", schedules: REC_CALENDAR, staff };
 }

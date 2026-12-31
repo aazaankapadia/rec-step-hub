@@ -65,17 +65,17 @@ export function upcomingHighlights(schedules: ClassSchedule[], today: string): H
   return [...merged.values()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 
-// "Pre-Primary · Primary", "STEP", "STEP 7th & 8th Grade", "All levels"
+// "Pre-Primary · Primary", "Secondary", "Secondary 7th & 8th Grade", "All levels"
 export function whoFor(keys: string[]): string {
   if (keys.includes("all")) return "All levels";
   const parts: string[] = [];
   if (keys.includes("rec")) parts.push("Pre-Primary", "Primary");
   const step = STEP_KEYS.filter((key) => keys.includes(key));
-  if (step.length === STEP_KEYS.length) parts.push("STEP");
+  if (step.length === STEP_KEYS.length) parts.push("Secondary");
   else if (step.length > 0) {
     const names = step.map((key) => STEP_NAMES[key]);
     const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
-    parts.push(`STEP ${list} Grade`);
+    parts.push(`Secondary ${list} Grade`);
   }
   return parts.join(" · ");
 }

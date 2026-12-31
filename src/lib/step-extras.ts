@@ -1,4 +1,4 @@
-// STEP-only content that changes rarely: the Ta'lim books and the snack sign-up sheets.
+// Secondary-only content that changes rarely: the Ta'lim books and the snack sign-up sheets.
 
 export const STEP_BOOKS = [
   {

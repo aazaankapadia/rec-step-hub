@@ -176,10 +176,10 @@ async function Home() {
               )}
             </Link>
           ))}
-          <Link href="/step" className="group border border-border bg-card p-6 hover:border-ochre">
+          <Link href="/secondary" className="group border border-border bg-card p-6 hover:border-ochre">
             <span className="flex items-start justify-between gap-3">
               <span>
-                <span className="block font-display text-2xl tracking-tight">STEP</span>
+                <span className="block font-display text-2xl tracking-tight">Secondary</span>
                 <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Grades 7–12</span>
               </span>
               <ArrowUpRight className="h-4 w-4 text-muted group-hover:text-ochre" />
@@ -203,7 +203,7 @@ async function Home() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ochre">Coming up</p>
           <h2 className="mt-3 font-display text-4xl tracking-tight">Upcoming events</h2>
           <p className="mt-3 max-w-xl text-muted">
-            Events and field trips from the Pre-Primary, Primary, and STEP calendars. Each level page has its full calendar.
+            Events and field trips from the Pre-Primary, Primary, and Secondary calendars. Each level page has its full calendar.
           </p>
           {upcoming.length === 0 ? (
             <div className="mt-8">

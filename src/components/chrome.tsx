@@ -128,6 +128,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             <li><Link className="hover:text-ochre" href="/">Announcements</Link></li>
             <li><Link className="hover:text-ochre" href="/resources">Resources and Forms</Link></li>
             <li><Link className="hover:text-ochre" href="/snack-sign-ups">Snack Sign Ups</Link></li>
+            <li><Link className="hover:text-ochre" href="/absence-form">Absence Form</Link></li>
           </ul>
         </div>
         <div>

@@ -1,13 +1,6 @@
-import { Suspense } from "react";
-import { PageFallback } from "@/components/chrome";
-import { LevelView } from "@/components/level-view";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "STEP" };
-
+// STEP is now called Secondary.
 export default function StepPage() {
-  return (
-    <Suspense fallback={<PageFallback />}>
-      <LevelView slug="secondary" />
-    </Suspense>
-  );
+  redirect("/secondary");
 }

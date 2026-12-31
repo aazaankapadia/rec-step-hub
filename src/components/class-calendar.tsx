@@ -154,25 +154,11 @@ export function ClassCalendar({
         </div>
       ) : null}
 
-      {next && next.kind === "class" ? (
-        <div className="mt-6 flex items-center gap-5 border-2 border-ochre bg-ochre/10 p-5 sm:gap-8 sm:p-6">
-          <DateBlock iso={next.date} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-sage">{weekLabel(next)}</p>
-              <NextBadge />
-            </div>
-            <p className="mt-1 font-display text-2xl leading-tight tracking-tight sm:text-[1.7rem]">
-              {next.topic ?? next.note ?? `${schedule.name} class`}
-            </p>
-            {next.topic && next.note ? <p className="mt-1 text-[15px] text-ink/80">📌 {next.note}</p> : null}
-          </div>
-        </div>
-      ) : (
+      {upcoming.length === 0 ? (
         <p className="mt-6 border border-dashed border-border p-5 text-sm text-muted">
           No more classes on this calendar. See you next year.
         </p>
-      )}
+      ) : null}
 
       <ol className="mt-6 grid gap-3">
         {upcoming.map((entry) => (

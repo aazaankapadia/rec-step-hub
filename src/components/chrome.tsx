@@ -126,7 +126,8 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">The week</p>
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link className="hover:text-ochre" href="/">Announcements</Link></li>
-            <li><Link className="hover:text-ochre" href="/step/snacks">STEP snack sign-ups</Link></li>
+            <li><Link className="hover:text-ochre" href="/resources">Resources and Forms</Link></li>
+            <li><Link className="hover:text-ochre" href="/snack-sign-ups">Snack Sign Ups</Link></li>
           </ul>
         </div>
         <div>
@@ -134,7 +135,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <ul className="mt-4 space-y-3 text-sm">
             <li><Link className="hover:text-ochre" href="/pre-primary">Pre-Primary</Link></li>
             <li><Link className="hover:text-ochre" href="/primary">Primary</Link></li>
-            <li><Link className="hover:text-ochre" href="/step">STEP</Link></li>
+            <li><Link className="hover:text-ochre" href="/secondary">Secondary</Link></li>
           </ul>
         </div>
       </div>

@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/", label: "Announcements", level: false },
   ...LEVELS.map((level) => ({ href: level.href, label: level.name, level: true })),
+  { href: "/resources", label: "Resources and Forms", level: true },
+  { href: "/snack-sign-ups", label: "Snack Sign Ups", level: true },
 ];
 
 export function Header() {
